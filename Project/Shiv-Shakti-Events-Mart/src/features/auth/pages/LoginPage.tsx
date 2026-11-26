@@ -192,7 +192,7 @@ export default function LoginPage() {
       <div className="login-page-wrapper">
         <div className="login-modal">
           <div className="modal-banner">
-            <span className="brand-title">SHIV·SHAKTI·EVENTS·MART</span>
+            <span className="brand-title">SHIV SHAKTI EVENTS MART</span>
             <span className="brand-subtitle">Privilege Profile</span>
           </div>
           <div className="profile-card">
@@ -230,7 +230,7 @@ export default function LoginPage() {
     <div className="login-page-wrapper">
       <div className="login-modal">
         <div className="modal-banner">
-          <span className="brand-title">SHIV·SHAKTI·EVENTS·MART</span>
+          <span className="brand-title">SHIV SHAKTI EVENTS MART</span>
           <span className="brand-subtitle">Privilege Club Login</span>
         </div>
         

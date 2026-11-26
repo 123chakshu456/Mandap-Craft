@@ -1,0 +1,34 @@
+# Render Deployment Configuration
+# https://render.com/docs/render-yaml
+# Commit this file to GitHub - Render reads it for auto-deploy settings
+
+services:
+  - type: web
+    name: shiv-shakti-events-mart-api
+    runtime: node
+    region: singapore  # ap-southeast-1 — closest to India
+    plan: free         # Change to 'starter' for production (no sleep)
+
+    # Build & Start
+    buildCommand: "npm install && npx prisma generate"
+    startCommand: "npm start"
+
+    # Health Check (Render auto-restarts if this fails)
+    healthCheckPath: /api/health
+
+    # Environment Variables (set these in Render dashboard under Environment)
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 10000
+
+      # Set the following as SECRET values in the Render dashboard:
+      # DATABASE_URL        → Your Neon PostgreSQL connection string
+      # JWT_SECRET          → 64-char random hex (generate with crypto.randomBytes)
+      # JWT_EXPIRES_IN      → 7d
+      # CLOUDINARY_CLOUD_NAME
+      # CLOUDINARY_API_KEY
+      # CLOUDINARY_API_SECRET
+      # GOOGLE_CLIENT_ID
+      # FRONTEND_URL        → https://shivshaktieventsmart.com

@@ -737,10 +737,10 @@ export const MediaPickerModal: React.FC<MediaPickerModalProps> = ({
                     cursor: 'pointer',
                   }}
                 >
-                  <option value="shiv-shakti-events/products">shiv-shakti-events/products</option>
-                  <option value="shiv-shakti-events/library">shiv-shakti-events/library</option>
-                  <option value="shiv-shakti-events/banners">shiv-shakti-events/banners</option>
-                  <option value="shiv-shakti-events/cms">shiv-shakti-events/cms</option>
+                  <option value="shiv-shakti-events/products">Products</option>
+                  <option value="shiv-shakti-events/library">Media Library</option>
+                  <option value="shiv-shakti-events/banners">Banners</option>
+                  <option value="shiv-shakti-events/cms">CMS Pages</option>
                 </select>
               </div>
             </div>

@@ -54,7 +54,7 @@ export const dataApi = {
     const link = document.createElement('a');
     const dateStr = new Date().toISOString().slice(0, 10);
     link.href = downloadUrl;
-    link.download = `shiv-shakti-backup-${dateStr}.json`;
+    link.download = `shivshaktieventsmart-backup-${dateStr}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -185,11 +185,11 @@ export const dataApi = {
     if (!filename) {
       const dateStr = new Date().toISOString().slice(0, 10);
       if (params.subcategoryId && params.subcategoryId !== 'all') {
-        filename = `shiv-shakti-products-${params.categoryId ? `${params.categoryId}-` : ''}${params.subcategoryId}-${dateStr}.xlsx`;
+        filename = `shivshaktieventsmart-products-${params.categoryId ? `${params.categoryId}-` : ''}${params.subcategoryId}-${dateStr}.xlsx`;
       } else if (params.categoryId && params.categoryId !== 'all') {
-        filename = `shiv-shakti-products-${params.categoryId}-${dateStr}.xlsx`;
+        filename = `shivshaktieventsmart-products-${params.categoryId}-${dateStr}.xlsx`;
       } else {
-        filename = `shiv-shakti-products-all-categories-${dateStr}.xlsx`;
+        filename = `shivshaktieventsmart-products-all-categories-${dateStr}.xlsx`;
       }
     }
 
@@ -228,7 +228,7 @@ export const dataApi = {
     const downloadUrl = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = downloadUrl;
-    link.download = 'shiv_shakti_product_import_template.xlsx';
+    link.download = 'shivshaktieventsmart_product_import_template.xlsx';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

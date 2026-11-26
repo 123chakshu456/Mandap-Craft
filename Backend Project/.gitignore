@@ -14,3 +14,11 @@ prisma/*.db-journal
 backups/
 *.json.bak
 
+# One-time dev/upload scripts (not needed in production)
+src/scripts/_dev/
+
+# Data files that may contain sensitive Cloudinary/API metadata
+*.json.bak
+cloudinary_*.json
+pdf_pages.json
+full_catalog_analysis.txt

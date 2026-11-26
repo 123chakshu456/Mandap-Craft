@@ -440,7 +440,7 @@ export default function RecentlyViewedPill({ onSelectProduct }: RecentlyViewedPi
               }}
             >
               <span>Instant access from anywhere on the page</span>
-              <span style={{ color: '#d4af37', fontWeight: 700 }}>⚡ Shiv Shakti</span>
+              <span style={{ color: '#d4af37', fontWeight: 700 }}>⚡ Shiv Shakti Events Mart</span>
             </div>
           </div>
         </div>

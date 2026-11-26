@@ -11,13 +11,13 @@ async function createAdminUser() {
     update: {
       password: hashedPassword,
       role: 'ADMIN',
-      name: 'Shiv Shakti Admin',
+      name: 'Shiv Shakti Events Mart Admin',
     },
     create: {
       email,
       password: hashedPassword,
       role: 'ADMIN',
-      name: 'Shiv Shakti Admin',
+      name: 'Shiv Shakti Events Mart Admin',
     },
   });
 

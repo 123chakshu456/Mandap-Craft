@@ -103,7 +103,7 @@ export default function CheckoutPage() {
     setIsProcessing(true);
     try {
       const finalName = customerName || cardName || currentUser?.name || 'Valued Guest';
-      const finalEmail = customerEmail || currentUser?.email || 'guest@shivshaktievents.com';
+      const finalEmail = customerEmail || currentUser?.email || 'guest@shivshaktieventsmart.com';
       const finalPhone = customerPhone || '9417417978';
 
       const transactionRef = confirmedMethod === 'upi'
@@ -272,12 +272,15 @@ export default function CheckoutPage() {
                 <span className="value">📱 +91 {confirmedPaymentDetails.phone} (SMS Sent)</span>
               </div>
             )}
-            {confirmedPaymentDetails.email && !confirmedPaymentDetails.email.includes('@customer.shivshaktievents.com') && (
-              <div className="summary-row">
-                <span className="label">Registered Email</span>
-                <span className="value">📧 {confirmedPaymentDetails.email} (Email Sent)</span>
-              </div>
-            )}
+            {confirmedPaymentDetails.email &&
+              !confirmedPaymentDetails.email.includes('@customer.shivshaktieventsmart.com') &&
+              !confirmedPaymentDetails.email.includes('@customer.shivshaktievents.com') &&
+              !confirmedPaymentDetails.email.includes('@customer.tentmela.com') && (
+                <div className="summary-row">
+                  <span className="label">Registered Email</span>
+                  <span className="value">📧 {confirmedPaymentDetails.email} (Email Sent)</span>
+                </div>
+              )}
           </div>
 
           <p className="notice">
@@ -287,7 +290,7 @@ export default function CheckoutPage() {
           <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', marginTop: '20px', flexWrap: 'wrap' }}>
             {confirmedPaymentDetails.phone && (
               <a
-                href={`https://wa.me/91${confirmedPaymentDetails.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello! My Shiv Shakti Events Mart order #${confirmedOrderId} is confirmed! Order Number: #${confirmedOrderId}. Total: ₹${grandTotal.toLocaleString('en-IN')}. Track updates: https://shivshaktieventsmart.vercel.app`)}`}
+                href={`https://wa.me/91${confirmedPaymentDetails.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello! My Shiv Shakti Events Mart order #${confirmedOrderId} is confirmed! Order Number: #${confirmedOrderId}. Total: ₹${grandTotal.toLocaleString('en-IN')}. Track updates: https://shivshaktieventsmart.com`)}`}
                 target="_blank"
                 rel="noreferrer"
                 style={{

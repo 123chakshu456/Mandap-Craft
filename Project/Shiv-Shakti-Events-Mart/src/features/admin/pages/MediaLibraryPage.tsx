@@ -422,13 +422,13 @@ export const MediaLibraryPage: React.FC = () => {
                   cursor: 'pointer',
                 }}
               >
-                <option value="shiv-shakti-events/catalogues">shiv-shakti-events/catalogues (PDFs)</option>
-                <option value="shiv-shakti-events/ceilings">shiv-shakti-events/ceilings</option>
-                <option value="shiv-shakti-events/table-covers">shiv-shakti-events/table-covers</option>
-                <option value="shiv-shakti-events/library">shiv-shakti-events/library</option>
-                <option value="shiv-shakti-events/products">shiv-shakti-events/products</option>
-                <option value="shiv-shakti-events/banners">shiv-shakti-events/banners</option>
-                <option value="shiv-shakti-events/cms">shiv-shakti-events/cms</option>
+                <option value="shiv-shakti-events/catalogues">Catalogues (PDFs)</option>
+                <option value="shiv-shakti-events/ceilings">Grand Ceilings</option>
+                <option value="shiv-shakti-events/table-covers">Wedding Table Covers</option>
+                <option value="shiv-shakti-events/library">Media Library</option>
+                <option value="shiv-shakti-events/products">Products</option>
+                <option value="shiv-shakti-events/banners">Banners</option>
+                <option value="shiv-shakti-events/cms">CMS Pages</option>
               </select>
             </div>
 

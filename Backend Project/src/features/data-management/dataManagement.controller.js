@@ -9,7 +9,7 @@ export const dataManagementController = {
     try {
       const backupData = await dataManagementService.generateFullBackup();
       const dateStr = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const filename = `shiv-shakti-backup-${dateStr}.json`;
+      const filename = `shivshaktieventsmart-backup-${dateStr}.json`;
 
       res.setHeader('Content-Type', 'application/json');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
@@ -107,7 +107,7 @@ export const dataManagementController = {
       });
 
       const dateStr = new Date().toISOString().slice(0, 10);
-      let filename = `shiv-shakti-products-${dateStr}.xlsx`;
+      let filename = `shivshaktieventsmart-products-${dateStr}.xlsx`;
 
       if (subcategoryId && subcategoryId !== 'all') {
         filename = `products-${categoryId ? `${categoryId}-` : ''}${subcategoryId}-${dateStr}.xlsx`;
@@ -133,7 +133,7 @@ export const dataManagementController = {
   async downloadTemplate(req, res) {
     try {
       const buffer = await dataManagementService.generateExcelTemplate();
-      const filename = 'shiv_shakti_product_import_template.xlsx';
+      const filename = 'shivshaktieventsmart_product_import_template.xlsx';
 
       res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);

@@ -36,7 +36,7 @@ export const orderService = {
       ? `${paymentMethod || 'card'} (Ref: ${transactionRef})`
       : (paymentMethod || 'card');
 
-    const finalEmail = rawEmail || `${rawPhone.replace(/\D/g, '') || 'guest'}@customer.shivshaktievents.com`;
+    const finalEmail = rawEmail || `${rawPhone.replace(/\D/g, '') || 'guest'}@customer.shivshaktieventsmart.com`;
 
     const order = await orderRepository.create(
       {

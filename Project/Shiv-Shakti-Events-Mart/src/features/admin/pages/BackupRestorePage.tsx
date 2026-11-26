@@ -1368,7 +1368,7 @@ export const BackupRestorePage: React.FC = () => {
                         Click to select backup JSON file
                       </div>
                       <div style={{ fontSize: '0.74rem', color: '#64748b', marginTop: '4px' }}>
-                        Must be a valid Shiv Shakti backup file
+                        Must be a valid Shiv Shakti Events Mart backup file
                       </div>
                     </div>
                   )}

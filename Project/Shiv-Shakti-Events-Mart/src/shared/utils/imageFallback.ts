@@ -27,7 +27,7 @@ export const DEFAULT_PRODUCT_IMAGE =
     <!-- Pillars -->
     <line x1="-50" y1="30" x2="50" y2="30" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" />
   </g>
-  <text x="300" y="275" font-family="'Inter', -apple-system, sans-serif" font-size="18" font-weight="700" fill="#f8fafc" text-anchor="middle" letter-spacing="1">
+  <text x="300" y="275" font-family="'Inter', -apple-system, sans-serif" font-size="19" font-weight="800" fill="#f8fafc" text-anchor="middle" letter-spacing="1.5">
     SHIV SHAKTI EVENTS MART
   </text>
   <text x="300" y="302" font-family="'Inter', -apple-system, sans-serif" font-size="13" font-weight="500" fill="#94a3b8" text-anchor="middle" letter-spacing="0.5">

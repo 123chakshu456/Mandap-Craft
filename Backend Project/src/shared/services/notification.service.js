@@ -18,7 +18,7 @@ export const notificationService = {
 
     const formattedPhone = cleanPhone.length === 10 ? `+91${cleanPhone}` : `+${cleanPhone}`;
     const smsText = message ||
-      `🎉 Order Confirmed! Dear ${customerName || 'Valued Guest'}, your order #${orderNumber} at Shiv Shakti Events Mart has been placed successfully for ₹${Number(grandTotal).toLocaleString('en-IN')}. For inquiries, contact us anytime. Track at: https://shivshaktieventsmart.vercel.app`;
+      `🎉 Order Confirmed! Dear ${customerName || 'Valued Guest'}, your order #${orderNumber} at Shiv Shakti Events Mart has been placed successfully for ₹${Number(grandTotal).toLocaleString('en-IN')}. For inquiries, contact us anytime. Track at: https://shivshaktieventsmart.com`;
 
     let provider = 'Console/Simulated';
     let deliveryStatus = 'SENT';
@@ -113,7 +113,12 @@ export const notificationService = {
    * Send Email confirmation to customer email address
    */
   async sendEmail({ email, orderNumber, customerName, grandTotal, items = [] }) {
-    if (!email || email.includes('@customer.shivshaktievents.com')) {
+    if (
+      !email ||
+      email.includes('@customer.shivshaktieventsmart.com') ||
+      email.includes('@customer.shivshaktievents.com') ||
+      email.includes('@customer.tentmela.com')
+    ) {
       return { success: false, reason: 'No valid customer email provided' };
     }
 
@@ -165,7 +170,7 @@ export const notificationService = {
           </table>
 
           <div style="text-align: center; margin-top: 30px;">
-            <a href="https://shivshaktieventsmart.vercel.app" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #7c3aed); color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 0.95rem;">Track Your Order</a>
+            <a href="https://shivshaktieventsmart.com" style="display: inline-block; background: linear-gradient(135deg, #6366f1, #7c3aed); color: #fff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 0.95rem;">Track Your Order</a>
           </div>
         </div>
         <div style="background: #060a14; padding: 16px; text-align: center; font-size: 0.75rem; color: #64748b; border-top: 1px solid #1e293b;">
@@ -188,7 +193,7 @@ export const notificationService = {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            from: process.env.EMAIL_FROM || 'Shiv Shakti Events Mart <orders@shivshaktievents.com>',
+            from: process.env.EMAIL_FROM || 'Shiv Shakti Events Mart <orders@shivshaktieventsmart.com>',
             to: [email],
             subject,
             html: htmlContent,

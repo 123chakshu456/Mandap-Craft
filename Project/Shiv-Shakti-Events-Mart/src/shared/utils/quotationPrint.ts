@@ -69,7 +69,7 @@ export function printQuotation(items: QuotationPrintItem[], totalPrice: number, 
         <!-- Header -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0f172a; padding-bottom: 20px; margin-bottom: 24px;">
           <div>
-            <h1 style="margin: 0; font-size: 24px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">SHIV SHAKTI EVENTS MART</h1>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 900; letter-spacing: 0.5px; color: #0f172a;">SHIV SHAKTI EVENTS MART</h1>
             <p style="margin: 4px 0 0; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #b45309; letter-spacing: 1px;">
               Premier Wedding &amp; Event Infrastructure Manufacturer
             </p>

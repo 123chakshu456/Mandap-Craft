@@ -114,8 +114,8 @@ export const AdminLayout: React.FC = () => {
             SS
           </div>
           <div>
-            <div style={{ fontSize: '0.88rem', fontWeight: 800, letterSpacing: '0.04em', color: '#f8fafc' }}>
-              SHIV SHAKTI
+            <div style={{ fontSize: '0.76rem', fontWeight: 800, letterSpacing: '0.03em', color: '#f8fafc', lineHeight: 1.2 }}>
+              SHIV SHAKTI EVENTS MART
             </div>
             <div style={{ fontSize: '0.68rem', color: '#818cf8', fontWeight: 600, letterSpacing: '0.06em' }}>
               CMS MANAGEMENT COCKPIT

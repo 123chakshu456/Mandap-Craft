@@ -39,7 +39,7 @@ const DEFAULT_COMPANY_DETAILS = {
   accountNumber: '6183002100000867',
   ifscCode: 'PUNB0618300',
   upiNumber: '9417417978',
-  website: 'https://shivshaktieventsmart.vercel.app',
+  website: 'https://shivshaktieventsmart.com',
 };
 
 /**
@@ -531,7 +531,7 @@ export function buildCatalogueHtml(options: GenerateCataloguePdfOptions): string
         <strong>Official Billing &amp; Settlement:</strong> GSTIN: <strong>${escapeHtml(companyDetails.gstNumber || '03ACLPK6023A1Z9')}</strong> &bull; Bank: <strong>Punjab National Bank</strong> (A/C: <strong>6183002100000867</strong> &bull; IFSC: <strong>PUNB0618300</strong>) &bull; UPI: <strong>9417417978</strong>
       </div>
       <p>
-        © ${new Date().getFullYear()} ${escapeHtml(companyDetails.name)} Pvt Ltd. All specifications, dimensions &amp; architectural designs are proprietary.
+        © ${new Date().getFullYear()} ${escapeHtml(companyDetails.name)}. All specifications, dimensions &amp; architectural designs are proprietary.
         <br>Official Portal: ${escapeHtml(companyDetails.website)}
       </p>
     </footer>
@@ -565,7 +565,7 @@ export function triggerCataloguePdfDownload(options: GenerateCataloguePdfOptions
     // If popup was blocked, fallback to creating an anchor download
     const link = document.createElement('a');
     link.href = blobUrl;
-    link.download = `shiv-shakti-${slugify(options.categoryTitle)}-catalogue.html`;
+    link.download = `shivshaktieventsmart-${slugify(options.categoryTitle)}-catalogue.html`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

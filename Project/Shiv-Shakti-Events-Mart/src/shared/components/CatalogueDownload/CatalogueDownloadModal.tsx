@@ -104,7 +104,7 @@ export default function CatalogueDownloadModal({
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 📋 *Format:* Product Specifications Catalogue (Commercial Specs Only, No Pricing)
 📦 *Total Products:* ${categoryProducts.length} items
-🔗 *Catalogue Portal:* https://shivshaktieventsmart.vercel.app/#catalog
+🔗 *Catalogue Portal:* https://shivshaktieventsmart.com/#catalog
 ━━━━━━━━━━━━━━━━━━━━━━━━━━
 Hello Mr. Parveen, I would like to request the official PDF catalogue and availability for the *${activeCategory.title}* collection.`;
 

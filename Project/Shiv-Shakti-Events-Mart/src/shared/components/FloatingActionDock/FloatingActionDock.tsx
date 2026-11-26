@@ -374,7 +374,7 @@ ${enquiryQuestion.trim() || 'Please share detailed quotation, availability, and 
                     </span>
                   </div>
                   <div className="person-designation">{contactPerson.designation}</div>
-                  <div className="person-company">Shiv Shakti Events Mart Pvt Ltd</div>
+                  <div className="person-company">Shiv Shakti Events Mart</div>
                 </div>
               </div>
 

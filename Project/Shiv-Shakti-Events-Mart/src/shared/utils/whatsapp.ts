@@ -53,7 +53,7 @@ export interface WhatsAppProductShareOptions {
  */
 export function getProductShareWebUrl(id: string): string {
   if (typeof window === 'undefined') {
-    return `https://shivshaktieventsmart.vercel.app/?product=${encodeURIComponent(id)}`;
+    return `https://shivshaktieventsmart.com/?product=${encodeURIComponent(id)}`;
   }
   return `${window.location.origin}/?product=${encodeURIComponent(id)}`;
 }
@@ -127,7 +127,7 @@ export function getCartWhatsAppUrl(items: WhatsAppCartItem[], grandTotal: number
  * Share entire cart selection with friends / clients on WhatsApp
  */
 export function getCartWhatsAppShareUrl(items: WhatsAppCartItem[], grandTotal: number): string {
-  const webUrl = typeof window !== 'undefined' ? window.location.origin : 'https://shivshaktieventsmart.vercel.app';
+  const webUrl = typeof window !== 'undefined' ? window.location.origin : 'https://shivshaktieventsmart.com';
   const lines = [
     `✨ *Event Equipment Estimate from Shiv Shakti Events Mart*`,
     ``,

@@ -31,6 +31,7 @@ import { searchApi, type SearchResults } from '../features/search';
 import type { Product } from '../shared/types/models.types';
 import FloatingActionDock from '../shared/components/FloatingActionDock/FloatingActionDock';
 import CatalogueDownloadModal from '../shared/components/CatalogueDownload/CatalogueDownloadModal';
+import { STORE_LOCATION_CONFIG } from '../config/storeLocationConfig';
 
 export default function MainLayout() {
   const navigate = useNavigate();
@@ -581,7 +582,7 @@ export default function MainLayout() {
             <Menu className="icon" />
           </button>
 
-          {/* LOGO AREA */}
+          {/* LOGO AREA - BRAND SPEC: Shiv Shakti Events Mart c/o Shiv Shakti Dyeing & Tent Works */}
           <Link
             to="/"
             className="logo"
@@ -592,9 +593,16 @@ export default function MainLayout() {
               setSearchQuery('');
               setSelectedStyleFilter('All');
             }}
+            aria-label="Shiv Shakti Events Mart c/o Shiv Shakti Dyeing &amp; Tent Works"
           >
-            <span className="logo-text">SHIV SHAKTI EVENTS MART</span>
-            <span className="logo-subtext">WEDDING &amp; EVENT INFRASTRUCTURE</span>
+            <div className="brand-header-lockup">
+              <span className="brand-primary-name">Shiv Shakti Events Mart</span>
+              <span className="brand-circle-symbol" title="c/o Shiv Shakti Dyeing &amp; Tent Works">c/o</span>
+              <div className="brand-sub-unit">
+                <span className="parent-firm-title">Shiv Shakti</span>
+                <span className="parent-firm-dept">Dyeing &amp; Tent Works.</span>
+              </div>
+            </div>
           </Link>
 
           {/* ACTION ICONS & SEARCH */}
@@ -635,6 +643,19 @@ export default function MainLayout() {
                 </div>
               )}
             </form>
+
+            {/* STORE LOCATION BUTTON */}
+            <a
+              href={STORE_LOCATION_CONFIG.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="location-nav-btn"
+              title={`Store & Workshop Location: ${STORE_LOCATION_CONFIG.address} (Click to open Google Maps)`}
+              aria-label="Store Location on Google Maps"
+            >
+              <MapPin className="icon" />
+              <span className="location-btn-text">Location</span>
+            </a>
 
             {/* FAVORITES BUTTON */}
             <button
@@ -767,7 +788,14 @@ export default function MainLayout() {
       <div className={`mobile-category-drawer ${isMobileMenuOpen ? 'open' : ''}`}>
         <div className="drawer-header">
           <div className="drawer-logo">
-            <span className="logo-text">SHIV SHAKTI EVENTS MART</span>
+            <div className="brand-header-lockup">
+              <span className="brand-primary-name">Shiv Shakti Events Mart</span>
+              <span className="brand-circle-symbol">c/o</span>
+              <div className="brand-sub-unit">
+                <span className="parent-firm-title">Shiv Shakti</span>
+                <span className="parent-firm-dept">Dyeing &amp; Tent Works.</span>
+              </div>
+            </div>
             <span className="drawer-subtitle">Browse Categories</span>
           </div>
           <button
@@ -893,6 +921,34 @@ export default function MainLayout() {
               );
             })}
           </div>
+
+          {/* Store Location in mobile drawer */}
+          <div style={{ padding: '16px', borderTop: '1px solid #e2e8f0', marginTop: '16px' }}>
+            <a
+              href={STORE_LOCATION_CONFIG.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '10px',
+                padding: '12px 14px',
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.12) 0%, rgba(180, 83, 9, 0.08) 100%)',
+                border: '1px solid rgba(212, 175, 55, 0.45)',
+                color: '#92400e',
+                textDecoration: 'none',
+                fontWeight: '700',
+                fontSize: '13px',
+              }}
+            >
+              <MapPin style={{ width: '18px', height: '18px', color: '#dc2626', flexShrink: 0 }} />
+              <div>
+                <div style={{ color: '#0f172a', fontWeight: '800' }}>Store &amp; Workshop Location</div>
+                <div style={{ fontSize: '11px', color: '#64748b', fontWeight: '500' }}>Bathinda, Punjab &bull; Open in Maps</div>
+              </div>
+            </a>
+          </div>
         </div>
       </div>
       {isMobileMenuOpen && (
@@ -942,7 +998,7 @@ export default function MainLayout() {
         <div className="footer-container">
 
           {/* ==========================================
-              ABOUT SHIV SHAKTI & HERITAGE MODULE
+              ABOUT SHIV SHAKTI EVENTS MART & HERITAGE MODULE
              ========================================== */}
           <div className="footer-about-wrapper">
             <div className="about-main-content">
@@ -1034,7 +1090,16 @@ export default function MainLayout() {
                 </div>
 
                 <p className="workshop-address">
-                  <strong>Location:</strong> Bibi Wala Road, Near Durga Mandir, Bathinda, Punjab 151001
+                  <strong>Location:</strong>{' '}
+                  <a
+                    href={STORE_LOCATION_CONFIG.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style={{ color: '#d4af37', textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                    title="Open store location in Google Maps"
+                  >
+                    Bibi Wala Road, Near Durga Mandir, Bathinda, Punjab 151001 📍
+                  </a>
                 </p>
 
                 <div className="workshop-timings" style={{ marginTop: '8px' }}>
@@ -1131,8 +1196,15 @@ export default function MainLayout() {
                   setSelectedStyleFilter('All');
                 }}
               >
-                <span className="logo-text">SHIV SHAKTI EVENTS MART</span>
-                <p className="logo-tagline">Bespoke Wedding &amp; Event Infrastructure</p>
+                <div className="brand-header-lockup footer-brand-lockup">
+                  <span className="brand-primary-name">Shiv Shakti Events Mart</span>
+                  <span className="brand-circle-symbol">c/o</span>
+                  <div className="brand-sub-unit">
+                    <span className="parent-firm-title">Shiv Shakti</span>
+                    <span className="parent-firm-dept">Dyeing &amp; Tent Works.</span>
+                  </div>
+                </div>
+                <p className="logo-tagline" style={{ marginTop: '8px' }}>Bespoke Wedding &amp; Event Infrastructure</p>
               </Link>
               <p style={{ fontSize: '12px', color: '#b0b0b0', marginTop: '12px', lineHeight: '1.6' }}>
                 Manufacturer &amp; supplier for weddings, Gurudwara settings, Indian Army requirements, religious events, home marriage functions, and tent house materials. Fulfilled by Shiv Shakti Dyeing and Tent Works, Bibi Wala Road, Near Durga Mandir, Bathinda (Pb.) &bull; GSTIN: <strong>03ACLPK6023A1Z9</strong> &bull; Bank: <strong>PNB A/C 6183002100000867</strong> (IFSC: PUNB0618300) &bull; UPI: <strong>9417417978</strong>.
@@ -1193,7 +1265,7 @@ export default function MainLayout() {
 
           {/* Bottom Copyright Block */}
           <div className="footer-bottom" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', paddingTop: '20px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-            <p>© 2026 Shiv Shakti Events Mart Pvt Ltd. All Rights Reserved. Crafted for royal celebrations.</p>
+            <p>© 2026 Shiv Shakti Events Mart. All Rights Reserved. Crafted for royal celebrations.</p>
             <Link
               to="/admin"
               style={{

@@ -1,0 +1,18 @@
+# Shiv Shakti Events Mart - robots.txt
+# https://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Allow: /
+
+# Block admin panel from all search engines
+Disallow: /admin/
+Disallow: /admin
+
+# Block checkout from indexing
+Disallow: /checkout
+
+# Block login page from indexing
+Disallow: /login
+
+# Sitemap location
+Sitemap: https://shivshaktieventsmart.com/sitemap.xml
