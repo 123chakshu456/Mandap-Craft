@@ -2,9 +2,9 @@
 @use '../../../styles/mixins' as *;
 
 .login-page-wrapper {
-  min-height: 60vh;
+  min-height: calc(100vh - 88px);
   @include flex-center;
-  padding: $spacing-12 $spacing-4;
+  padding: $spacing-10 $spacing-4;
   background: radial-gradient(circle at 50% 50%, rgba($color-very-light, 0.6) 0%, rgba($color-white, 1) 100%);
   position: relative;
   overflow: hidden;
