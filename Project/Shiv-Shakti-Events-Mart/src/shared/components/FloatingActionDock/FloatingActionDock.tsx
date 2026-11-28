@@ -120,7 +120,7 @@ export default function FloatingActionDock({
   const [isSendingToPerson, setIsSendingToPerson] = useState(false);
   const [personMessageSent, setPersonMessageSent] = useState(false);
 
-  // Close modals on Escape key
+  // Close modals on Escape key & listen for product enquiry triggers from cards/modals
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -129,8 +129,24 @@ export default function FloatingActionDock({
         setIsBookNoticeOpen(false);
       }
     };
+    const handleOpenProductEnquiry = (e: Event) => {
+      const detail = (e as CustomEvent<{ productId?: string }>).detail;
+      if (detail?.productId) {
+        setEnquiryTargetType('catalogue_product');
+        setSelectedProductId(detail.productId);
+        setEnquiryTopic('💰 Wholesale & Bulk Pricing Quote');
+        setEnquirySuccessId(null);
+      }
+      setIsContactOpen(false);
+      setIsBookNoticeOpen(false);
+      setIsEnquiryOpen(true);
+    };
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('open_product_enquiry', handleOpenProductEnquiry);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('open_product_enquiry', handleOpenProductEnquiry);
+    };
   }, []);
 
   // ==========================================
@@ -189,12 +205,13 @@ export default function FloatingActionDock({
 
     setIsSubmittingEnquiry(true);
     try {
+      const activeHasPrice = (activeProduct as any)?.showPrice !== false && Number((activeProduct as any)?.price) > 0;
       const res = await quoteApi.createQuote({
         email: clientEmail.trim(),
         scale: `${enquiryTopic} | ${productName}`,
         venue: clientPhone.trim(),
         drapes: enquiryQuestion.trim() || `Enquiry for ${productName} regarding ${enquiryTopic}`,
-        estimated: (activeProduct as any)?.price || 50000,
+        estimated: activeHasPrice ? (activeProduct as any)?.price : 0,
       });
 
       const quoteId = res?.id ? res.id.slice(0, 8).toUpperCase() : `ENQ-${Date.now().toString().slice(-6)}`;
@@ -212,7 +229,8 @@ export default function FloatingActionDock({
   // Send WhatsApp enquiry with pre-filled Product + Topic details
   const handleEnquiryWhatsApp = () => {
     const productName = activeProduct?.name || customOrderNumber || 'Catalogue Product';
-    const productPrice = (activeProduct as any)?.price ? `₹${(activeProduct as any).price.toLocaleString('en-IN')}` : 'Contact for pricing';
+    const activeHasPrice = (activeProduct as any)?.showPrice !== false && Number((activeProduct as any)?.price) > 0;
+    const productPrice = activeHasPrice ? `₹${(activeProduct as any).price.toLocaleString('en-IN')}` : 'Price on Request';
     const productSku = (activeProduct as any)?.sku || 'N/A';
 
     const text = `*Event Product Enquiry — Shiv Shakti Events Mart*
@@ -623,7 +641,7 @@ ${enquiryQuestion.trim() || 'Please share detailed quotation, availability, and 
                         >
                           {products.map((p) => (
                             <option key={p.id} value={p.id}>
-                              {p.name} {p.price ? `— ₹${p.price.toLocaleString('en-IN')}` : ''} {p.sku ? `(${p.sku})` : ''}
+                              {p.name} {p.showPrice !== false && p.price > 0 ? `— ₹${p.price.toLocaleString('en-IN')}` : '— Price on Request'} {p.sku ? `(${p.sku})` : ''}
                             </option>
                           ))}
                         </select>
@@ -640,10 +658,12 @@ ${enquiryQuestion.trim() || 'Please share detailed quotation, availability, and 
                                 {(activeProduct as any).sku && (
                                   <span className="sku-badge">{(activeProduct as any).sku}</span>
                                 )}
-                                {(activeProduct as any).price && (
+                                {(activeProduct as any).showPrice !== false && (activeProduct as any).price > 0 ? (
                                   <span className="price-badge">
                                     ₹{(activeProduct as any).price.toLocaleString('en-IN')}
                                   </span>
+                                ) : (
+                                  <span className="price-badge">Price on Request</span>
                                 )}
                               </div>
                             </div>

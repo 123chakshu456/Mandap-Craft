@@ -21,6 +21,21 @@ const resolveCategoryIds = async (value) => {
   return cat ? [cat.id, cat.slug] : [value];
 };
 
+const sanitizePublicProduct = (product) => {
+  if (!product || product.showPrice !== false) return product;
+  const sanitizedPresetSizes = Array.isArray(product.presetSizes)
+    ? product.presetSizes.map((entry) =>
+        entry && typeof entry === 'object' ? { ...entry, price: 0 } : entry
+      )
+    : product.presetSizes;
+  return {
+    ...product,
+    price: 0,
+    compareAtPrice: null,
+    presetSizes: sanitizedPresetSizes,
+  };
+};
+
 export const productService = {
   /**
    * Public Product Listing: Enforces status === 'PUBLISHED' and inStock === true
@@ -120,7 +135,7 @@ export const productService = {
     });
 
     return {
-      products,
+      products: products.map(sanitizePublicProduct),
       total,
       page: pageNum,
       limit: limitNum,
@@ -248,7 +263,7 @@ export const productService = {
       throw err;
     }
 
-    return product;
+    return isAdmin ? product : sanitizePublicProduct(product);
   },
 
   /**
@@ -257,15 +272,18 @@ export const productService = {
   async createProduct(payload, req = null) {
     const {
       sku, name, slug, categoryId, subcategoryId, subSubcategoryId,
-      style, price, compareAtPrice, rating, reviews,
+      style, price, compareAtPrice, showPrice, rating, reviews,
       pricingUnit = 'FIXED', areaMode, presetSizes, minSqFt, maxSqFt, defaultSqFt,
       image, description, features, isFeatured, tag, inStock,
       status = 'PUBLISHED', sortPriority, seoTitle, seoDescription, seoKeywords,
       filterValueIds = [], badgeIds = [], images = [],
     } = payload;
 
-    if (!name || !price) {
-      const err = new Error('Product name and price are required.');
+    const parsedPrice = price !== undefined && price !== null && price !== '' ? parseFloat(price) : 0;
+    const isPriceVisible = showPrice !== undefined ? Boolean(showPrice) : parsedPrice > 0;
+
+    if (!name || Number.isNaN(parsedPrice) || (isPriceVisible && parsedPrice <= 0)) {
+      const err = new Error('Product name and a valid price (or Price Hidden mode) are required.');
       err.statusCode = 400;
       throw err;
     }
@@ -302,8 +320,9 @@ export const productService = {
       subcategoryId: subcategoryId || null,
       subSubcategoryId: subSubcategoryId || null,
       style: style || 'Traditional',
-      price: parseFloat(price),
+      price: parsedPrice,
       compareAtPrice: compareAtPrice ? parseFloat(compareAtPrice) : null,
+      showPrice: isPriceVisible,
       pricingUnit: pricingUnit || 'FIXED',
       areaMode: areaMode || null,
       presetSizes: Array.isArray(presetSizes) ? presetSizes : [],
@@ -397,7 +416,7 @@ export const productService = {
 
     const {
       sku, name, slug, categoryId, subcategoryId, subSubcategoryId,
-      style, price, compareAtPrice, rating, reviews,
+      style, price, compareAtPrice, showPrice, rating, reviews,
       pricingUnit, areaMode, presetSizes, minSqFt, maxSqFt, defaultSqFt,
       image, description, features, isFeatured, tag, inStock,
       status, sortPriority, seoTitle, seoDescription, seoKeywords,
@@ -442,8 +461,9 @@ export const productService = {
       ...(subcategoryId !== undefined && { subcategoryId: subcategoryId || null }),
       ...(subSubcategoryId !== undefined && { subSubcategoryId: subSubcategoryId || null }),
       ...(style !== undefined && { style }),
-      ...(price !== undefined && { price: parseFloat(price) }),
+      ...(price !== undefined && { price: parseFloat(price) || 0 }),
       ...(compareAtPrice !== undefined && { compareAtPrice: compareAtPrice ? parseFloat(compareAtPrice) : null }),
+      ...(showPrice !== undefined && { showPrice: Boolean(showPrice) }),
       ...(pricingUnit !== undefined && { pricingUnit }),
       ...(areaMode !== undefined && { areaMode: areaMode || null }),
       ...(presetSizes !== undefined && { presetSizes: Array.isArray(presetSizes) ? presetSizes : [] }),

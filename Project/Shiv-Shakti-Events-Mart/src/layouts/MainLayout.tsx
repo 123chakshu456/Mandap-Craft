@@ -417,7 +417,11 @@ export default function MainLayout() {
                   <div className="item-name">{product.name}</div>
                   <div className="item-meta">
                     <span className="style-tag">{product.style}</span>
-                    <span className="price-tag">₹{product.price.toLocaleString()}</span>
+                    <span className="price-tag">
+                      {product.showPrice !== false && product.price > 0
+                        ? `₹${product.price.toLocaleString()}`
+                        : 'Price on Request'}
+                    </span>
                   </div>
                 </div>
               </div>

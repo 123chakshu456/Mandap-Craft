@@ -165,6 +165,8 @@ export default function ProductDetailModal({
     ? effectiveSqFt * product.price
     : product.price;
 
+  const hasVisiblePrice = (product as any).showPrice !== false && effectivePrice > 0;
+
   const handleConfirmAddToCart = () => {
     if (isPerSqFt) {
       onAddToCart(product, {
@@ -193,7 +195,8 @@ export default function ProductDetailModal({
       addRecentlyViewed({
         id: product.id,
         name: product.name,
-        price: effectivePrice || product.price,
+        price: hasVisiblePrice ? (effectivePrice || product.price) : 0,
+        showPrice: hasVisiblePrice,
         image: product.image || displayImages[0],
         categoryId: (product as any).categoryId,
         subcategoryId: (product as any).subcategoryId,
@@ -201,7 +204,7 @@ export default function ProductDetailModal({
         sku: (product as any).sku,
       });
     }
-  }, [product?.id, effectivePrice]);
+  }, [product?.id, effectivePrice, hasVisiblePrice]);
 
   // Close modal and cleanly remove ?product= from browser URL if present
   const handleCloseModal = () => {
@@ -243,7 +246,8 @@ export default function ProductDetailModal({
     const url = getProductWhatsAppUrl({
       name: product.name,
       sku: (product as any).sku,
-      price: effectivePrice,
+      price: hasVisiblePrice ? effectivePrice : undefined,
+      showPrice: hasVisiblePrice,
       activeModel: activeModel?.model,
       selectedSize: isPerSqFt ? dimensionsNote || `${effectiveSqFt} sq.ft` : undefined,
     });
@@ -257,12 +261,18 @@ export default function ProductDetailModal({
       id: product.id,
       sku: (product as any).sku,
       name: product.name,
-      price: effectivePrice || product.price,
+      price: hasVisiblePrice ? (effectivePrice || product.price) : undefined,
+      showPrice: hasVisiblePrice,
       pricingUnit: product.pricingUnit,
       activeModel: activeModel?.model,
       dimensionsNote: isPerSqFt ? dimensionsNote || `${effectiveSqFt} sq.ft` : undefined,
       categoryTitle: (product as any).categoryId,
     });
+  };
+
+  const handleOpenEnquiryModal = () => {
+    window.dispatchEvent(new CustomEvent('open_product_enquiry', { detail: { productId: product.id } }));
+    handleCloseModal();
   };
 
   return (
@@ -614,7 +624,9 @@ export default function ProductDetailModal({
                         <th style={{ padding: '9px 12px' }}>Dimensions</th>
                         <th style={{ padding: '9px 12px' }}>Capacity</th>
                         <th style={{ padding: '9px 12px' }}>Weight</th>
-                        <th style={{ padding: '9px 12px', textAlign: 'right' }}>Rate (₹)</th>
+                        {hasVisiblePrice && (
+                          <th style={{ padding: '9px 12px', textAlign: 'right' }}>Rate (₹)</th>
+                        )}
                       </tr>
                     </thead>
                     <tbody>
@@ -642,9 +654,11 @@ export default function ProductDetailModal({
                             <td style={{ padding: '8px 12px' }}>{m.size || '-'}</td>
                             <td style={{ padding: '8px 12px' }}>{m.capacity || '-'}</td>
                             <td style={{ padding: '8px 12px' }}>{m.weight || '-'}</td>
-                            <td style={{ padding: '8px 12px', textAlign: 'right', color: '#059669', fontWeight: 800 }}>
-                              ₹{m.price.toLocaleString()}
-                            </td>
+                            {hasVisiblePrice && (
+                              <td style={{ padding: '8px 12px', textAlign: 'right', color: '#059669', fontWeight: 800 }}>
+                                ₹{m.price.toLocaleString()}
+                              </td>
+                            )}
                           </tr>
                         );
                       })}
@@ -690,7 +704,7 @@ export default function ProductDetailModal({
                     </span>
                   </div>
                   <span style={{ fontSize: '0.75rem', color: '#b45309', fontWeight: 700 }}>
-                    Rate: ₹{product.price.toLocaleString()} / sq.ft
+                    {hasVisiblePrice ? `Rate: ₹${product.price.toLocaleString()} / sq.ft` : 'Price on Request'}
                   </span>
                 </div>
 
@@ -764,9 +778,11 @@ export default function ProductDetailModal({
                             }}
                           >
                             <span style={{ fontWeight: 700, fontSize: '0.84rem' }}>{sz} sq.ft</span>
-                            <span style={{ color: isSelected ? '#fde68a' : '#059669', fontSize: '0.78rem', fontWeight: 700 }}>
-                              ₹{priceForSize}
-                            </span>
+                            {hasVisiblePrice && (
+                              <span style={{ color: isSelected ? '#fde68a' : '#059669', fontSize: '0.78rem', fontWeight: 700 }}>
+                                ₹{priceForSize}
+                              </span>
+                            )}
                             {isSelected && <Check size={13} color="#fde68a" strokeWidth={3} />}
                           </button>
                         );
@@ -879,8 +895,8 @@ export default function ProductDetailModal({
                       Calculated Area: <strong>{effectiveSqFt} sq. ft</strong>
                     </span>
                   </div>
-                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: '#166534' }}>
-                    ₹{effectivePrice.toLocaleString()}
+                  <span style={{ fontSize: '0.84rem', fontWeight: 800, color: hasVisiblePrice ? '#166534' : '#92400e' }}>
+                    {hasVisiblePrice ? `₹${effectivePrice.toLocaleString()}` : 'Quote on Request'}
                   </span>
                 </div>
               </div>
@@ -890,16 +906,24 @@ export default function ProductDetailModal({
             <div className="footer" style={{ borderTop: '1px solid #ebd9b4', paddingTop: '16px', marginTop: '16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
               <div className="price">
                 <span className="label" style={{ fontSize: '0.72rem', color: '#8c734b', textTransform: 'uppercase', fontWeight: 700, letterSpacing: '0.5px' }}>
-                  {isMachine && activeModel
+                  {!hasVisiblePrice
+                    ? 'Pricing'
+                    : isMachine && activeModel
                     ? `Rate for ${activeModel.model}`
                     : isPerSqFt
                     ? `Total for ${effectiveSqFt} sq.ft`
                     : 'Starting Price'}
                 </span>
-                <span className="value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1a4d4d', fontFamily: 'Playfair Display, serif' }}>
-                  <span style={{ color: '#d4af37', marginRight: '2px' }}>₹</span>
-                  {effectivePrice.toLocaleString()}
-                </span>
+                {hasVisiblePrice ? (
+                  <span className="value" style={{ fontSize: '1.5rem', fontWeight: 800, color: '#1a4d4d', fontFamily: 'Playfair Display, serif' }}>
+                    <span style={{ color: '#d4af37', marginRight: '2px' }}>₹</span>
+                    {effectivePrice.toLocaleString()}
+                  </span>
+                ) : (
+                  <span className="value" style={{ fontSize: '1.15rem', fontWeight: 800, color: '#92400e', fontFamily: 'Playfair Display, serif' }}>
+                    Price on Request
+                  </span>
+                )}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -940,7 +964,24 @@ export default function ProductDetailModal({
                   </button>
                 )}
 
-                {isPerSqFt ? (
+                {!hasVisiblePrice ? (
+                  <button
+                    type="button"
+                    onClick={handleOpenEnquiryModal}
+                    className="add-btn"
+                    style={{
+                      background: 'linear-gradient(135deg, #1a4d4d, #0d3333)',
+                      border: '1px solid #d4af37',
+                      color: '#fff',
+                      fontWeight: 700,
+                      padding: '12px 24px',
+                      borderRadius: '10px',
+                      boxShadow: '0 4px 14px rgba(26, 77, 77, 0.25)',
+                    }}
+                  >
+                    Request Quote / Enquire
+                  </button>
+                ) : isPerSqFt ? (
                   <button
                     type="button"
                     onClick={handleConfirmAddToCart}

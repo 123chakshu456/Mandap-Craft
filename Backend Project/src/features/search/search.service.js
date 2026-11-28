@@ -94,6 +94,13 @@ export const searchService = {
       quotePromise,
     ]);
 
-    return { products, posts, orders, quotes };
+    return {
+      products: products.map((p) =>
+        p.showPrice === false ? { ...p, price: 0, compareAtPrice: null } : p
+      ),
+      posts,
+      orders,
+      quotes,
+    };
   },
 };

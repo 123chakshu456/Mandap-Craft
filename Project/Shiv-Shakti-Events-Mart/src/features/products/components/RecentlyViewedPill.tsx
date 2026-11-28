@@ -371,12 +371,12 @@ export default function RecentlyViewedPill({ onSelectProduct }: RecentlyViewedPi
                       )}
                       <span
                         style={{
-                          fontSize: '0.82rem',
+                          fontSize: item.showPrice !== false && item.price > 0 ? '0.82rem' : '0.72rem',
                           fontWeight: 800,
-                          color: '#1a4d4d',
+                          color: item.showPrice !== false && item.price > 0 ? '#1a4d4d' : '#92400e',
                         }}
                       >
-                        ₹{item.price ? item.price.toLocaleString('en-IN') : 'Contact'}
+                        {item.showPrice !== false && item.price > 0 ? `₹${item.price.toLocaleString('en-IN')}` : 'Price on Request'}
                       </span>
                     </div>
 

@@ -65,6 +65,7 @@ export default function ProductCard({
 
   // Active price: selected model price if present, else base price
   const activePrice = activeModel ? activeModel.price : (item.price || 0);
+  const hasVisiblePrice = item.showPrice !== false && activePrice > 0;
 
   // Horizontal scroll & drag controls for model selection pills on desktop
   const pillsRowRef = useRef<HTMLDivElement>(null);
@@ -170,7 +171,8 @@ export default function ProductCard({
     const url = getProductWhatsAppUrl({
       name: item.name,
       sku: item.sku,
-      price: activePrice,
+      price: hasVisiblePrice ? activePrice : undefined,
+      showPrice: hasVisiblePrice,
       activeModel: activeModel?.model,
       categoryTitle: categoryData?.title,
     });
@@ -183,11 +185,17 @@ export default function ProductCard({
       id: item.id,
       sku: item.sku,
       name: item.name,
-      price: activePrice,
+      price: hasVisiblePrice ? activePrice : undefined,
+      showPrice: hasVisiblePrice,
       pricingUnit: item.pricingUnit,
       categoryTitle: categoryData?.title,
       activeModel: activeModel?.model,
     });
+  };
+
+  const handleOpenEnquiry = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    window.dispatchEvent(new CustomEvent('open_product_enquiry', { detail: { productId: item.id } }));
   };
 
   const handleAddToCart = (e?: React.MouseEvent) => {
@@ -522,123 +530,192 @@ export default function ProductCard({
         )}
 
         {/* ── CARD FOOTER & PRICING ── */}
-        <div className="card-footer">
-          {item.pricingUnit === 'PER_SQFT' ? (
-            (() => {
-              const presetSizes = Array.isArray(item.presetSizes) ? item.presetSizes : [];
-              const minPreset = presetSizes.length > 0
-                ? Math.min(...presetSizes)
-                : (item.minSqFt || item.defaultSqFt || 1);
-              const startingCost = minPreset * (item.price || 0);
+        <div className={`card-footer ${!hasVisiblePrice ? 'quote-only-footer' : ''}`}>
+          {!hasVisiblePrice ? (
+            <>
+              <div className="price-section">
+                <span className="price-label">Pricing</span>
+                <span
+                  className="price"
+                  style={{ fontSize: '0.92rem', color: '#92400e', fontWeight: 800, letterSpacing: '0.01em' }}
+                >
+                  Price on Request
+                </span>
+              </div>
 
-              return (
-                <div className="price-section">
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: '3px' }}>
-                    <span className="price">
-                      <span className="currency">₹</span>
-                      {item.price?.toLocaleString()}
-                    </span>
-                    <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>/ sq.ft</span>
-                  </div>
-                  {presetSizes.length > 0 && (
-                    <span className="price-label" style={{ fontSize: '0.7rem', color: '#b45309', marginTop: '1px' }}>
-                      Starts at ₹{startingCost.toLocaleString()} ({minPreset} sq.ft)
-                    </span>
-                  )}
-                </div>
-              );
-            })()
-          ) : (
-            <div className="price-section">
-              <span className="price-label">
-                {machineModels && machineModels.length > 1
-                  ? 'Selected Model Rate'
-                  : 'Starting Price'}
-              </span>
-              <span className="price machine-price-highlight">
-                <span className="currency">₹</span>
-                {activePrice?.toLocaleString()}
-              </span>
-            </div>
-          )}
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
-            {ENABLE_WHATSAPP_CHAT && (
-              <button
-                type="button"
-                onClick={handleWhatsAppInquiry}
-                className="card-whatsapp-btn"
-                title="Direct WhatsApp Merchant Inquiry"
-                aria-label={`Inquire about ${item.name} on WhatsApp`}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '8px',
-                  background: 'linear-gradient(135deg, #128C7E 0%, #075E54 100%)',
-                  border: '1px solid rgba(255, 255, 255, 0.25)',
-                  boxShadow: '0 2px 6px rgba(18, 140, 126, 0.3)',
-                  cursor: 'pointer',
-                  transition: 'transform 0.15s ease, box-shadow 0.15s ease',
-                  flexShrink: 0,
-                  padding: 0,
-                }}
-              >
-                <WhatsAppIcon size={18} color="#ffffff" />
-              </button>
-            )}
-
-            {item.pricingUnit === 'PER_SQFT' ? (
-              <button
-                onClick={handleCardClick}
-                className="action-btn book-btn"
-                aria-label={`Select size for ${item.name}`}
-                style={{
-                  background: 'linear-gradient(135deg, #1a4d4d, #0f2f2f)',
-                  border: '1px solid #d4af37',
-                }}
-              >
-                <span>Select Size</span>
-                <ArrowRight className="icon" />
-              </button>
-            ) : cartQuantity > 0 ? (
-              <div className="card-qty-control" onClick={(e) => e.stopPropagation()}>
+              <div className="quote-actions-row">
+                {ENABLE_WHATSAPP_CHAT && (
+                  <button
+                    type="button"
+                    onClick={handleWhatsAppInquiry}
+                    className="card-whatsapp-btn"
+                    title="Direct WhatsApp Merchant Inquiry"
+                    aria-label={`Inquire about ${item.name} on WhatsApp`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '8px',
+                      background: 'linear-gradient(135deg, #128C7E 0%, #075E54 100%)',
+                      border: '1px solid rgba(255, 255, 255, 0.25)',
+                      boxShadow: '0 2px 6px rgba(18, 140, 126, 0.3)',
+                      cursor: 'pointer',
+                      transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                      flexShrink: 0,
+                      padding: 0,
+                    }}
+                  >
+                    <WhatsAppIcon size={18} color="#ffffff" />
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
-                    onDecrementCart(item.id);
+                    onToggleShortlist(item.id, item.name);
                   }}
-                  className="qty-btn minus"
-                  aria-label="Decrease quantity"
+                  className={`shortlist-pill-btn ${isFavorite ? 'active' : ''}`}
+                  aria-label={isFavorite ? `Remove ${item.name} from shortlist` : `Shortlist ${item.name}`}
                 >
-                  -
+                  <Heart
+                    size={14}
+                    style={{ fill: isFavorite ? '#991b1b' : 'none', color: isFavorite ? '#991b1b' : '#475569' }}
+                  />
+                  <span>{isFavorite ? 'Shortlisted' : 'Shortlist'}</span>
                 </button>
-                <span className="qty-value">
-                  {cartQuantity}
-                </span>
                 <button
                   type="button"
-                  onClick={handleAddToCart}
-                  className="qty-btn plus"
-                  aria-label="Increase quantity"
+                  onClick={handleOpenEnquiry}
+                  className="action-btn book-btn enquire-pill-btn"
+                  aria-label={`Enquire price for ${item.name}`}
                 >
-                  +
+                  <span>Enquire</span>
+                  <ArrowRight className="icon" />
                 </button>
               </div>
-            ) : (
-              <button
-                onClick={handleAddToCart}
-                className="action-btn book-btn machine-book-btn"
-                aria-label={`Book ${item.name}`}
-              >
-                <span>Book</span>
-                <ArrowRight className="icon" />
-              </button>
-            )}
-          </div>
+            </>
+          ) : (
+            <>
+              {item.pricingUnit === 'PER_SQFT' ? (
+                (() => {
+                  const presetSizes = Array.isArray(item.presetSizes) ? item.presetSizes : [];
+                  const minPreset = presetSizes.length > 0
+                    ? Math.min(...presetSizes)
+                    : (item.minSqFt || item.defaultSqFt || 1);
+                  const startingCost = minPreset * (item.price || 0);
+
+                  return (
+                    <div className="price-section">
+                      <div style={{ display: 'flex', alignItems: 'baseline', gap: '3px' }}>
+                        <span className="price">
+                          <span className="currency">₹</span>
+                          {item.price?.toLocaleString()}
+                        </span>
+                        <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 600 }}>/ sq.ft</span>
+                      </div>
+                      {presetSizes.length > 0 && (
+                        <span className="price-label" style={{ fontSize: '0.7rem', color: '#b45309', marginTop: '1px' }}>
+                          Starts at ₹{startingCost.toLocaleString()} ({minPreset} sq.ft)
+                        </span>
+                      )}
+                    </div>
+                  );
+                })()
+              ) : (
+                <div className="price-section">
+                  <span className="price-label">
+                    {machineModels && machineModels.length > 1
+                      ? 'Selected Model Rate'
+                      : 'Starting Price'}
+                  </span>
+                  <span className="price machine-price-highlight">
+                    <span className="currency">₹</span>
+                    {activePrice?.toLocaleString()}
+                  </span>
+                </div>
+              )}
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexShrink: 0 }}>
+                {ENABLE_WHATSAPP_CHAT && (
+                  <button
+                    type="button"
+                    onClick={handleWhatsAppInquiry}
+                    className="card-whatsapp-btn"
+                    title="Direct WhatsApp Merchant Inquiry"
+                    aria-label={`Inquire about ${item.name} on WhatsApp`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      width: '36px',
+                      height: '36px',
+                      borderRadius: '8px',
+                      background: 'linear-gradient(135deg, #128C7E 0%, #075E54 100%)',
+                      border: '1px solid rgba(255, 255, 255, 0.25)',
+                      boxShadow: '0 2px 6px rgba(18, 140, 126, 0.3)',
+                      cursor: 'pointer',
+                      transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+                      flexShrink: 0,
+                      padding: 0,
+                    }}
+                  >
+                    <WhatsAppIcon size={18} color="#ffffff" />
+                  </button>
+                )}
+
+                {item.pricingUnit === 'PER_SQFT' ? (
+                  <button
+                    onClick={handleCardClick}
+                    className="action-btn book-btn"
+                    aria-label={`Select size for ${item.name}`}
+                    style={{
+                      background: 'linear-gradient(135deg, #1a4d4d, #0f2f2f)',
+                      border: '1px solid #d4af37',
+                    }}
+                  >
+                    <span>Select Size</span>
+                    <ArrowRight className="icon" />
+                  </button>
+                ) : cartQuantity > 0 ? (
+                  <div className="card-qty-control" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onDecrementCart(item.id);
+                      }}
+                      className="qty-btn minus"
+                      aria-label="Decrease quantity"
+                    >
+                      -
+                    </button>
+                    <span className="qty-value">
+                      {cartQuantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleAddToCart}
+                      className="qty-btn plus"
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={handleAddToCart}
+                    className="action-btn book-btn machine-book-btn"
+                    aria-label={`Book ${item.name}`}
+                  >
+                    <span>Book</span>
+                    <ArrowRight className="icon" />
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </div>
     </div>

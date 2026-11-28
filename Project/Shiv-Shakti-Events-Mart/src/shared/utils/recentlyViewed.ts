@@ -8,6 +8,7 @@ export interface ViewedProductSummary {
   sku?: string | null;
   name: string;
   price: number;
+  showPrice?: boolean;
   image: string;
   categoryId?: string;
   subcategoryId?: string;
@@ -35,6 +36,7 @@ export function addRecentlyViewed(product: {
   sku?: string | null;
   name: string;
   price?: number;
+  showPrice?: boolean;
   image?: string;
   images?: any[];
   categoryId?: string;
@@ -56,6 +58,7 @@ export function addRecentlyViewed(product: {
       sku: product.sku || null,
       name: product.name,
       price: product.price || 0,
+      showPrice: product.showPrice !== false,
       image: firstImage,
       categoryId: product.categoryId,
       subcategoryId: product.subcategoryId,

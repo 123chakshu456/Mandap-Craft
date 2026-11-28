@@ -78,6 +78,7 @@ export interface Product {
   style: string;
   price: number;
   compareAtPrice?: number | null;
+  showPrice?: boolean;
   pricingUnit?: 'FIXED' | 'PER_SQFT';
   areaMode?: 'PRESET_SIZES' | 'CUSTOM_DIMENSIONS' | 'BOTH' | null;
   presetSizes?: number[];

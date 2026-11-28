@@ -265,11 +265,13 @@ export default function RecentlyViewedBar({ onSelectProduct }: RecentlyViewedBar
                 paddingTop: '4px',
               }}>
                 <span style={{
-                  fontSize: '0.86rem',
+                  fontSize: item.showPrice !== false && item.price > 0 ? '0.86rem' : '0.74rem',
                   fontWeight: 800,
-                  color: '#1a4d4d',
+                  color: item.showPrice !== false && item.price > 0 ? '#1a4d4d' : '#92400e',
                 }}>
-                  ₹{item.price?.toLocaleString()}
+                  {item.showPrice !== false && item.price > 0
+                    ? `₹${item.price.toLocaleString()}`
+                    : 'Price on Request'}
                 </span>
                 <span style={{
                   display: 'inline-flex',

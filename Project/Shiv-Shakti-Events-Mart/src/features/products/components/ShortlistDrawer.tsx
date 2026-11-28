@@ -45,7 +45,11 @@ export default function ShortlistDrawer({
                   </div>
                   <div className="item-info">
                     <div className="item-name">{item.name}</div>
-                    <div className="item-price">₹{item.price.toLocaleString()}</div>
+                    <div className="item-price">
+                      {item.showPrice !== false && item.price > 0
+                        ? `₹${item.price.toLocaleString()}`
+                        : 'Price on Request'}
+                    </div>
                   </div>
                   <button
                     onClick={() => onToggleShortlist(item.id, item.name)}

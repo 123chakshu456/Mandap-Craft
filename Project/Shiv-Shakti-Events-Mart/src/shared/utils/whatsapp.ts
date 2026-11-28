@@ -11,6 +11,7 @@ export interface WhatsAppProductInquiry {
   name: string;
   sku?: string | null;
   price?: number;
+  showPrice?: boolean;
   activeModel?: string;
   selectedSize?: string | number;
   categoryTitle?: string;
@@ -20,6 +21,7 @@ export interface WhatsAppProductInquiry {
  * 1. Direct Inquiry URL to merchant sales director (controlled by ENABLE_WHATSAPP_CHAT flag)
  */
 export function getProductWhatsAppUrl(product: WhatsAppProductInquiry): string {
+  const showPrice = product.showPrice !== false && Boolean(product.price && product.price > 0);
   const lines = [
     `Namaste ${SALES_DIRECTOR_NAME}! 🙏`,
     `I am inquiring about this item from Shiv Shakti Events Mart:`,
@@ -28,7 +30,7 @@ export function getProductWhatsAppUrl(product: WhatsAppProductInquiry): string {
     product.categoryTitle ? `• Category: ${product.categoryTitle}` : null,
     product.activeModel ? `• Variant / Model: ${product.activeModel}` : null,
     product.selectedSize ? `• Size / Dimension: ${product.selectedSize}` : null,
-    product.price ? `• Listed Price: ₹${product.price.toLocaleString('en-IN')}` : null,
+    showPrice && product.price ? `• Listed Price: ₹${product.price.toLocaleString('en-IN')}` : `• Pricing: Price on Request`,
     ``,
     `Please share the wholesale bulk pricing, availability, and dispatch timeline. Thank you!`,
   ].filter(Boolean);
@@ -42,6 +44,7 @@ export interface WhatsAppProductShareOptions {
   sku?: string | null;
   name: string;
   price?: number;
+  showPrice?: boolean;
   pricingUnit?: string;
   categoryTitle?: string;
   activeModel?: string;
@@ -65,6 +68,7 @@ export function getProductShareWebUrl(id: string): string {
  */
 export function getProductWhatsAppShareUrl(product: WhatsAppProductShareOptions): string {
   const productWebUrl = getProductShareWebUrl(product.id);
+  const showPrice = product.showPrice !== false && Boolean(product.price && product.price > 0);
 
   const lines = [
     `✨ *Check this out on Shiv Shakti Events Mart!*`,
@@ -74,9 +78,9 @@ export function getProductWhatsAppShareUrl(product: WhatsAppProductShareOptions)
     product.categoryTitle ? `📁 Category: ${product.categoryTitle}` : null,
     product.activeModel ? `⚙️ Variant / Model: ${product.activeModel}` : null,
     product.dimensionsNote ? `📐 Size / Dimensions: ${product.dimensionsNote}` : null,
-    product.price
+    showPrice && product.price
       ? `💰 Price: ₹${product.price.toLocaleString('en-IN')}${product.pricingUnit === 'PER_SQFT' ? ' / sq.ft' : ''}`
-      : null,
+      : `💰 Pricing: Price on Request`,
     ``,
     `👉 *View complete photos, specs & details on website:*`,
     productWebUrl,

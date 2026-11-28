@@ -141,10 +141,20 @@ export default function HomePage() {
     });
 
     if (sortBy === 'price-low') {
-      return [...filtered].sort((a, b) => (a.price || 0) - (b.price || 0));
+      return [...filtered].sort((a, b) => {
+        const aPriced = a.showPrice !== false && (a.price || 0) > 0;
+        const bPriced = b.showPrice !== false && (b.price || 0) > 0;
+        if (aPriced !== bPriced) return aPriced ? -1 : 1;
+        return (a.price || 0) - (b.price || 0);
+      });
     }
     if (sortBy === 'price-high') {
-      return [...filtered].sort((a, b) => (b.price || 0) - (a.price || 0));
+      return [...filtered].sort((a, b) => {
+        const aPriced = a.showPrice !== false && (a.price || 0) > 0;
+        const bPriced = b.showPrice !== false && (b.price || 0) > 0;
+        if (aPriced !== bPriced) return aPriced ? -1 : 1;
+        return (b.price || 0) - (a.price || 0);
+      });
     }
     if (sortBy === 'name-asc') {
       return [...filtered].sort((a, b) => a.name.localeCompare(b.name));

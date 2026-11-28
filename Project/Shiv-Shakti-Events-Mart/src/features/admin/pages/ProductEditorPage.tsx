@@ -76,6 +76,7 @@ export const ProductEditorPage: React.FC = () => {
     style: 'Traditional',
     price: 0,
     compareAtPrice: 0,
+    showPrice: true,
     pricingUnit: 'FIXED',
     areaMode: 'PRESET_SIZES',
     presetSizes: [],
@@ -178,6 +179,7 @@ export const ProductEditorPage: React.FC = () => {
           if (p) {
             setForm({
               ...p,
+              showPrice: p.showPrice !== undefined ? p.showPrice : true,
               pricingUnit: p.pricingUnit || 'FIXED',
               areaMode: p.areaMode || 'PRESET_SIZES',
               presetSizes: Array.isArray(p.presetSizes) ? p.presetSizes : [],
@@ -390,8 +392,8 @@ export const ProductEditorPage: React.FC = () => {
       setActiveTab('basic');
       return;
     }
-    if (!form.price || form.price <= 0) {
-      setErrorMsg('Please specify a valid price greater than 0.');
+    if (form.showPrice !== false && (!form.price || form.price <= 0)) {
+      setErrorMsg('Please specify a valid price greater than 0, or turn off "Show Price on Website".');
       setActiveTab('pricing');
       return;
     }
@@ -449,7 +451,7 @@ export const ProductEditorPage: React.FC = () => {
   // Multi-tab validation indicator check
   const tabHasError = (tab: EditorTab): boolean => {
     if (tab === 'basic') return !form.name?.trim();
-    if (tab === 'pricing') return !form.price || form.price <= 0;
+    if (tab === 'pricing') return form.showPrice !== false && (!form.price || form.price <= 0);
     return false;
   };
 
@@ -1127,6 +1129,41 @@ export const ProductEditorPage: React.FC = () => {
               </div>
             </div>
 
+            {/* ── PUBLIC PRICE VISIBILITY TOGGLE ── */}
+            <div
+              style={{
+                padding: '14px 16px',
+                borderRadius: '10px',
+                border: form.showPrice !== false ? '1px solid rgba(16, 185, 129, 0.35)' : '1px solid rgba(245, 158, 11, 0.35)',
+                background: form.showPrice !== false ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '12px',
+                flexWrap: 'wrap',
+              }}
+            >
+              <div>
+                <div style={{ fontSize: '0.86rem', fontWeight: 700, color: '#f8fafc' }}>
+                  {form.showPrice !== false ? '👁️ Price Visible on Public Website' : '🙈 Price Hidden on Public Website (Quote Only)'}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: '#94a3b8', marginTop: '2px' }}>
+                  {form.showPrice !== false
+                    ? 'Customers see the ₹ price below and can Book / Add to Cart.'
+                    : 'Customers see "Price on Request" and a "Shortlist / Enquire" button. Updating the price below automatically turns visibility on.'}
+                </div>
+              </div>
+              <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.82rem', fontWeight: 700, color: '#e2e8f0' }}>
+                <input
+                  type="checkbox"
+                  checked={form.showPrice !== false}
+                  onChange={(e) => updateForm({ showPrice: e.target.checked })}
+                  style={{ width: '17px', height: '17px', accentColor: '#10b981', cursor: 'pointer' }}
+                />
+                <span>Show Price</span>
+              </label>
+            </div>
+
             {/* ── BASE RATES GRID ── */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '18px' }}>
               <div>
@@ -1142,7 +1179,13 @@ export const ProductEditorPage: React.FC = () => {
                     min="0"
                     step="any"
                     value={form.price || ''}
-                    onChange={(e) => updateForm({ price: parseFloat(e.target.value) || 0 })}
+                    onChange={(e) => {
+                      const nextPrice = parseFloat(e.target.value) || 0;
+                      updateForm({
+                        price: nextPrice,
+                        ...(nextPrice > 0 && form.showPrice === false ? { showPrice: true } : {}),
+                      });
+                    }}
                     placeholder="0"
                     style={{
                       width: '100%',

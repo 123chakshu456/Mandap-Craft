@@ -532,6 +532,17 @@ export const ProductListPage: React.FC = () => {
     }
   };
 
+  const handleToggleShowPrice = async (product: Product) => {
+    const nextShow = product.showPrice === false;
+    try {
+      await productApi.update(product.id, { showPrice: nextShow });
+      showToast(nextShow ? `Price is now visible for ${product.name}.` : `Price hidden for ${product.name} (Quote Only).`);
+      loadProducts();
+    } catch (err: any) {
+      alert(err.message || 'Failed to update price visibility');
+    }
+  };
+
   const handleDeleteConfirm = async () => {
     if (!deleteTarget) return;
     setIsDeleting(true);
@@ -1391,12 +1402,32 @@ export const ProductListPage: React.FC = () => {
                         )}
                       </td>
                       <td style={{ padding: '12px 14px' }}>
-                        <div style={{ fontWeight: 700, color: '#e2e8f0' }}>{formatPrice(product.price)}</div>
-                        {product.compareAtPrice && product.compareAtPrice > product.price && (
+                        <div style={{ fontWeight: 700, color: product.showPrice === false ? '#64748b' : '#e2e8f0', textDecoration: product.showPrice === false ? 'line-through' : 'none' }}>
+                          {formatPrice(product.price)}
+                        </div>
+                        {product.compareAtPrice && product.compareAtPrice > product.price && product.showPrice !== false && (
                           <div style={{ fontSize: '0.7rem', color: '#64748b', textDecoration: 'line-through' }}>
                             {formatPrice(product.compareAtPrice)}
                           </div>
                         )}
+                        <button
+                          type="button"
+                          onClick={() => handleToggleShowPrice(product)}
+                          title="Click to toggle public price visibility"
+                          style={{
+                            marginTop: '4px',
+                            padding: '2px 7px',
+                            borderRadius: '999px',
+                            border: 'none',
+                            cursor: 'pointer',
+                            fontSize: '0.66rem',
+                            fontWeight: 700,
+                            background: product.showPrice === false ? 'rgba(245, 158, 11, 0.16)' : 'rgba(16, 185, 129, 0.14)',
+                            color: product.showPrice === false ? '#fbbf24' : '#34d399',
+                          }}
+                        >
+                          {product.showPrice === false ? 'Hidden (Quote Only)' : 'Visible'}
+                        </button>
                       </td>
                       <td style={{ padding: '12px 14px' }}>
                         <span

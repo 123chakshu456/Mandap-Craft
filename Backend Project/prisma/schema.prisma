@@ -135,6 +135,7 @@ model Product {
   style            String               @default("Traditional")
   price            Float
   compareAtPrice   Float?
+  showPrice        Boolean              @default(true)
   pricingUnit      String               @default("FIXED")
   areaMode         String?
   presetSizes      Json?                @default("[]")
