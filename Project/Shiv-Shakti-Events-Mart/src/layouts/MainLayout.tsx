@@ -190,11 +190,14 @@ export default function MainLayout() {
 
   const handleJumpToAboutUs = () => {
     setIsMobileMenuOpen(false);
-    // Pause catalog infinite scroll briefly so the jump lands cleanly on About Us
+    // Pause catalog infinite scroll briefly so the jump lands cleanly at the top edge of the footer
     (window as any).__skipInfiniteScrollUntil = Date.now() + 1800;
-    const aboutEl = document.getElementById('about-us');
-    if (aboutEl) {
-      aboutEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+    const footerEl = document.getElementById('about-us') || document.querySelector('footer.footer');
+    if (footerEl) {
+      const headerEl = document.querySelector('header.header') as HTMLElement | null;
+      const headerHeight = headerEl ? headerEl.getBoundingClientRect().height : 0;
+      const targetTop = Math.max(0, footerEl.getBoundingClientRect().top + window.scrollY - headerHeight);
+      window.scrollTo({ top: targetTop, behavior: 'instant' });
     }
   };
 
@@ -1000,13 +1003,13 @@ export default function MainLayout() {
       {/* ==========================================
           FOOTER MODULE & NEWSLETTER SIGNUP
          ========================================== */}
-      <footer className="footer">
+      <footer id="about-us" className="footer">
         <div className="footer-container">
 
           {/* ==========================================
               ABOUT SHIV SHAKTI EVENTS MART & HERITAGE MODULE
              ========================================== */}
-          <div id="about-us" className="footer-about-wrapper">
+          <div className="footer-about-wrapper">
             <div className="about-main-content">
               <div className="about-badge-tag">
                 <Sparkles size={14} className="tag-icon" />
