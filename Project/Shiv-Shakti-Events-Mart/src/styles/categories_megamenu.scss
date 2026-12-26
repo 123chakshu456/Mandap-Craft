@@ -45,6 +45,59 @@
     }
   }
 
+  .brand-heading-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .header-about-btn {
+    display: none;
+    align-items: center;
+    gap: $spacing-1-5;
+    padding: 7px 13px;
+    border-radius: $radius-lg;
+    background: linear-gradient(135deg, rgba(212, 175, 55, 0.1) 0%, rgba(255, 255, 255, 0.95) 100%);
+    border: 1px solid rgba(212, 175, 55, 0.45);
+    color: #0f172a;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    font-weight: $font-weight-bold;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 1px 3px rgba(212, 175, 55, 0.14);
+    transition: all $transition-base ease;
+
+    @include md {
+      display: inline-flex;
+    }
+
+    .icon {
+      width: 14px;
+      height: 14px;
+      color: #b45309;
+      flex-shrink: 0;
+      transition: transform $transition-fast ease;
+    }
+
+    &:hover {
+      background: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(180, 83, 9, 0.1) 100%);
+      border-color: #d4af37;
+      color: #0f2f2f;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(212, 175, 55, 0.24);
+
+      .icon {
+        transform: scale(1.1);
+      }
+    }
+  }
+
   .logo {
     flex: 0 1 auto;
     min-width: 0;

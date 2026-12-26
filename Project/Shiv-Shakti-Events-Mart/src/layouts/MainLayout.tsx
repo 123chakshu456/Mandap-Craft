@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   MapPin,
   Truck,
+  Info,
 } from 'lucide-react';
 
 import { CATEGORIES, LEGACY_PARENT_IDS, SUBSECTION_ICONS, buildActiveFlatSubsections } from '../constants';
@@ -186,6 +187,26 @@ export default function MainLayout() {
       // Offline / not logged in
     });
   }, []);
+
+  const handleJumpToAboutUs = () => {
+    setIsMobileMenuOpen(false);
+    // Pause catalog infinite scroll briefly so the jump lands cleanly on About Us
+    (window as any).__skipInfiniteScrollUntil = Date.now() + 1800;
+    const aboutEl = document.getElementById('about-us');
+    if (aboutEl) {
+      aboutEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  };
+
+  // Support direct #about-us links without triggering catalog infinite scroll
+  useEffect(() => {
+    if (window.location.hash === '#about-us') {
+      const timer = setTimeout(() => {
+        handleJumpToAboutUs();
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [location]);
 
   // Clean /#catalog or #catalog from URL if present and scroll smoothly
   useEffect(() => {
@@ -555,28 +576,41 @@ export default function MainLayout() {
             <Menu className="icon" />
           </button>
 
-          {/* LOGO AREA - BRAND SPEC: Shiv Shakti Events Mart c/o Shiv Shakti Dyeing & Tent Works */}
-          <Link
-            to="/"
-            className="logo"
-            style={{ textDecoration: 'none' }}
-            onClick={() => {
-              setSelectedCategory('all');
-              setSelectedSubcategory('all');
-              setSearchQuery('');
-              setSelectedStyleFilter('All');
-            }}
-            aria-label="Shiv Shakti Events Mart c/o Shiv Shakti Dyeing &amp; Tent Works"
-          >
-            <div className="brand-header-lockup">
-              <span className="brand-primary-name">Shiv Shakti Events Mart</span>
-              <span className="brand-circle-symbol" title="c/o Shiv Shakti Dyeing &amp; Tent Works">c/o</span>
-              <div className="brand-sub-unit">
-                <span className="parent-firm-title">Shiv Shakti</span>
-                <span className="parent-firm-dept">Dyeing &amp; Tent Works.</span>
+          {/* LOGO AREA & ABOUT US - BRAND SPEC: Shiv Shakti Events Mart c/o Shiv Shakti Dyeing & Tent Works */}
+          <div className="brand-heading-group">
+            <Link
+              to="/"
+              className="logo"
+              style={{ textDecoration: 'none' }}
+              onClick={() => {
+                setSelectedCategory('all');
+                setSelectedSubcategory('all');
+                setSearchQuery('');
+                setSelectedStyleFilter('All');
+              }}
+              aria-label="Shiv Shakti Events Mart c/o Shiv Shakti Dyeing &amp; Tent Works"
+            >
+              <div className="brand-header-lockup">
+                <span className="brand-primary-name">Shiv Shakti Events Mart</span>
+                <span className="brand-circle-symbol" title="c/o Shiv Shakti Dyeing &amp; Tent Works">c/o</span>
+                <div className="brand-sub-unit">
+                  <span className="parent-firm-title">Shiv Shakti</span>
+                  <span className="parent-firm-dept">Dyeing &amp; Tent Works.</span>
+                </div>
               </div>
-            </div>
-          </Link>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleJumpToAboutUs}
+              className="header-about-btn"
+              title="Jump directly to About Us & Contact details"
+              aria-label="Jump to About Us section"
+            >
+              <Info className="icon" />
+              <span className="about-btn-text">About Us</span>
+            </button>
+          </div>
 
           {/* ACTION ICONS & SEARCH */}
           <div className="actions">
@@ -805,8 +839,29 @@ export default function MainLayout() {
           )}
         </form>
 
-        {/* Mobile Download Catalogue Quick Button */}
-        <div style={{ padding: '0 16px 10px' }}>
+        {/* Mobile Quick Utility Buttons */}
+        <div style={{ padding: '0 16px 10px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={handleJumpToAboutUs}
+            style={{
+              width: '100%',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              padding: '10px 14px',
+              borderRadius: '10px',
+              border: '1.5px solid #cbd5e1',
+              background: '#f8fafc',
+              color: '#0f2f2f',
+              fontWeight: '700',
+              fontSize: '12.5px',
+              cursor: 'pointer',
+            }}
+          >
+            ℹ️ About Us &amp; Contact
+          </button>
           <button
             type="button"
             onClick={() => {
@@ -951,7 +1006,7 @@ export default function MainLayout() {
           {/* ==========================================
               ABOUT SHIV SHAKTI EVENTS MART & HERITAGE MODULE
              ========================================== */}
-          <div className="footer-about-wrapper">
+          <div id="about-us" className="footer-about-wrapper">
             <div className="about-main-content">
               <div className="about-badge-tag">
                 <Sparkles size={14} className="tag-icon" />

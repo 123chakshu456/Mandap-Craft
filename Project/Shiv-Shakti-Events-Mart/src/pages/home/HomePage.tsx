@@ -176,6 +176,7 @@ export default function HomePage() {
   // Load next batch helper (called on scroll or click)
   const handleLoadNextBatch = useCallback(() => {
     if (isLoadingMore) return;
+    if ((window as any).__skipInfiniteScrollUntil > Date.now()) return;
     setVisibleCount((currentVisible) => {
       if (currentVisible >= displayedItems.length) return currentVisible;
       setIsLoadingMore(true);
@@ -201,6 +202,7 @@ export default function HomePage() {
       (entries) => {
         const entry = entries[0];
         if (entry && entry.isIntersecting) {
+          if ((window as any).__skipInfiniteScrollUntil > Date.now()) return;
           if (visibleCount < displayedItems.length && !isLoadingMore) {
             handleLoadNextBatch();
           }
@@ -224,10 +226,17 @@ export default function HomePage() {
       if (!ticking) {
         window.requestAnimationFrame(() => {
           if (visibleCount < displayedItems.length && !isLoadingMore) {
-            const scrollPosition = window.innerHeight + window.scrollY;
-            const threshold = document.documentElement.scrollHeight - 750;
-            if (scrollPosition >= threshold) {
-              handleLoadNextBatch();
+            if ((window as any).__skipInfiniteScrollUntil > Date.now()) {
+              ticking = false;
+              return;
+            }
+            const sentinel = loadMoreSentinelRef.current;
+            if (sentinel) {
+              const rect = sentinel.getBoundingClientRect();
+              const isNearSentinel = rect.top <= window.innerHeight + 600 && rect.bottom >= -200;
+              if (isNearSentinel) {
+                handleLoadNextBatch();
+              }
             }
           }
           ticking = false;
