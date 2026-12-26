@@ -44,6 +44,9 @@ export default function CategoryMegaMenu({
                 >
                   <span className="cat-icon">{sub.icon}</span>
                   <span className="cat-label">{sub.title}</span>
+                  {sub.productCount > 0 && (
+                    <span className="tab-count">{sub.productCount}</span>
+                  )}
                 </button>
               </li>
             );

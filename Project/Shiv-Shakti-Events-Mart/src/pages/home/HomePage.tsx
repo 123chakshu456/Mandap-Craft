@@ -406,43 +406,6 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Flat Active Sub-Section Filter Chips Bar in Catalog */}
-          <div className="catalog-category-bar">
-            <div className="category-tabs-scroll flat-chips-wrap">
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedCategory('all');
-                  setSelectedSubcategory('all');
-                }}
-                className={`catalog-cat-tab ${selectedSubcategory === 'all' ? 'active' : ''}`}
-              >
-                ✨ All Collections
-              </button>
-
-              {flatSubsections.map((sub) => {
-                const isSelected = selectedSubcategory === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCategory('all');
-                      setSelectedSubcategory(sub.id);
-                    }}
-                    className={`catalog-cat-tab ${isSelected ? 'active' : ''}`}
-                  >
-                    <span>{sub.icon}</span>
-                    <span>{sub.title}</span>
-                    {sub.productCount > 0 && (
-                      <span className="tab-count">{sub.productCount}</span>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
           {/* Active Filter Breadcrumbs Indicator */}
           {(selectedSubcategory !== 'all' || selectedStyleFilter !== 'All' || searchQuery) && (
             <div className="active-filters-breadcrumb">

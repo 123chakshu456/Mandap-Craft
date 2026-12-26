@@ -467,6 +467,15 @@
         letter-spacing: 0.01em;
       }
 
+      .tab-count {
+        font-size: 10px;
+        font-weight: $font-weight-bold;
+        padding: 1px 6px;
+        border-radius: $radius-full;
+        background: rgba($color-primary-dark, 0.08);
+        color: $color-primary-dark;
+      }
+
       @media (hover: hover) and (pointer: fine) {
         &:hover {
           background-color: rgba($color-pale-gold, 0.55);
@@ -480,6 +489,11 @@
         color: $color-white;
         border-color: $color-accent-base;
         box-shadow: 0 2px 6px rgba($color-primary-dark, 0.18);
+
+        .tab-count {
+          background: rgba($color-white, 0.2);
+          color: $color-white;
+        }
       }
     }
 
