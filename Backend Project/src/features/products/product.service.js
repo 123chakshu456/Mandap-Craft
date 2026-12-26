@@ -21,6 +21,15 @@ const resolveCategoryIds = async (value) => {
   return cat ? [cat.id, cat.slug] : [value];
 };
 
+const LEGACY_PARENT_IDS = new Set([
+  'wedding',
+  'furniture',
+  'catering',
+  'decor',
+  'event-essentials',
+  'custom-manufacturing',
+]);
+
 const sanitizePublicProduct = (product) => {
   if (!product || product.showPrice !== false) return product;
   const sanitizedPresetSizes = Array.isArray(product.presetSizes)
@@ -54,9 +63,28 @@ export const productService = {
       inStock: true,
     };
 
-    const catVal = category || query.cat;
-    const subVal = subcategory || query.sub || query.subCategory;
-    const subSubVal = subSubcategory || query.subsubcategory || query.sub_subcategory || query.microCategory;
+    let catVal = category || query.cat || query.section;
+    let subVal = subcategory || query.sub || query.subCategory || query.subType;
+    let subSubVal = subSubcategory || query.subsubcategory || query.sub_subcategory || query.microCategory;
+
+    // Gracefully support legacy links like ?category=furniture&subcategory=chairs&subSubcategory=plastic-chairs
+    if (catVal && LEGACY_PARENT_IDS.has(catVal)) {
+      if (subSubVal === 'plastic-chairs' || subVal === 'plastic-chairs') {
+        catVal = 'plastic-chairs';
+        subVal = undefined;
+        subSubVal = undefined;
+      } else if (subVal && subVal !== 'all') {
+        catVal = subVal;
+        subVal = subSubVal;
+        subSubVal = undefined;
+      } else {
+        catVal = undefined;
+      }
+    } else if ((!catVal || catVal === 'all') && subVal && subVal !== 'all') {
+      catVal = subVal;
+      subVal = subSubVal;
+      subSubVal = undefined;
+    }
 
     if (catVal && catVal !== 'all') {
       const ids = await resolveCategoryIds(catVal);
@@ -155,9 +183,28 @@ export const productService = {
 
     const where = {};
 
-    const catVal = category || query.cat;
-    const subVal = subcategory || query.sub || query.subCategory;
-    const subSubVal = subSubcategory || query.subsubcategory || query.sub_subcategory || query.microCategory;
+    let catVal = category || query.cat || query.section;
+    let subVal = subcategory || query.sub || query.subCategory || query.subType;
+    let subSubVal = subSubcategory || query.subsubcategory || query.sub_subcategory || query.microCategory;
+
+    // Gracefully support legacy links like ?category=furniture&subcategory=chairs&subSubcategory=plastic-chairs
+    if (catVal && LEGACY_PARENT_IDS.has(catVal)) {
+      if (subSubVal === 'plastic-chairs' || subVal === 'plastic-chairs') {
+        catVal = 'plastic-chairs';
+        subVal = undefined;
+        subSubVal = undefined;
+      } else if (subVal && subVal !== 'all') {
+        catVal = subVal;
+        subVal = subSubVal;
+        subSubVal = undefined;
+      } else {
+        catVal = undefined;
+      }
+    } else if ((!catVal || catVal === 'all') && subVal && subVal !== 'all') {
+      catVal = subVal;
+      subVal = subSubVal;
+      subSubVal = undefined;
+    }
 
     if (catVal && catVal !== 'all') {
       const ids = await resolveCategoryIds(catVal);

@@ -11,7 +11,6 @@ import {
   MessageSquare,
   Menu,
   ArrowRight,
-  ChevronDown,
   Award,
   Factory,
   ShieldCheck,
@@ -19,7 +18,7 @@ import {
   Truck,
 } from 'lucide-react';
 
-import { CATEGORIES } from '../constants';
+import { CATEGORIES, LEGACY_PARENT_IDS, SUBSECTION_ICONS, buildActiveFlatSubsections } from '../constants';
 import type { CategoryData } from '../constants/categories';
 import { useCart } from '../features/orders/hooks/useCart';
 import CartDrawer from '../features/orders/components/CartDrawer';
@@ -46,45 +45,54 @@ export default function MainLayout() {
   const { products, isLoading: isLoadingProducts, refetch: refetchProducts, error: productsError } = useProducts();
   const { categories: liveCategories } = useCategories();
 
-  // Synchronize menu categories with dynamic database tree while preserving rich visual metadata (icons, promo, images)
+  // Synchronize flat sections with live database records while preserving rich visual metadata
   const menuCategories = useMemo<CategoryData[]>(() => {
     if (!liveCategories || liveCategories.length === 0) {
       return CATEGORIES;
     }
 
-    return CATEGORIES.map((staticCat) => {
-      const liveCat = liveCategories.find((c) => c.id === staticCat.id || c.slug === staticCat.id);
-      if (!liveCat) return staticCat;
+    const activeLive = liveCategories.filter((c) => !LEGACY_PARENT_IDS.has(c.id));
+    if (activeLive.length === 0) {
+      return CATEGORIES;
+    }
 
-      // Update subcategories titles/names from live DB if present
-      const updatedSubsections = staticCat.subsections.map((sub) => {
-        const liveSub = liveCat.children?.find((s) => s.id === sub.id || s.slug === sub.id || s.slug === `${staticCat.id}-${sub.id}`);
-        return {
-          ...sub,
-          title: liveSub?.name || sub.title,
-          image: liveSub?.image || sub.image,
-        };
-      });
-
-      // Append any live subcategories not present in static list
-      const extraSubsections = (liveCat.children || [])
-        .filter((s) => !staticCat.subsections.some((sub) => sub.id === s.id || sub.id === s.slug || `${staticCat.id}-${sub.id}` === s.slug))
-        .map((s) => ({
-          id: s.id,
-          title: s.name,
-          description: s.description || `${s.name} collection for events and celebrations`,
-          image: s.image || staticCat.subsections[0]?.image || '',
-          popularItems: (Array.isArray(s.popularItems) ? s.popularItems : []) as string[],
-        }));
+    return activeLive.map((liveCat) => {
+      const staticMatch = CATEGORIES.find((s) => s.id === liveCat.id || s.id === liveCat.slug);
+      const title = liveCat.shortTitle || liveCat.name || staticMatch?.shortTitle || staticMatch?.title || liveCat.id;
+      const tagline = liveCat.description || liveCat.tagline || staticMatch?.tagline || `${title} collection`;
+      const icon = liveCat.icon || staticMatch?.icon || SUBSECTION_ICONS[liveCat.id] || '📦';
+      const image = liveCat.image || staticMatch?.promo?.image || '';
 
       return {
-        ...staticCat,
-        title: (liveCat.shortTitle || liveCat.name || staticCat.title).toUpperCase(),
-        shortTitle: liveCat.shortTitle || liveCat.name || staticCat.shortTitle,
-        subsections: [...updatedSubsections, ...extraSubsections],
+        id: liveCat.id,
+        title,
+        shortTitle: title,
+        tagline,
+        icon,
+        promo: {
+          title,
+          subtitle: tagline,
+          badge: liveCat.badge || 'Collection',
+          image,
+          ctaText: `Explore ${title}`,
+          targetSubcategory: liveCat.id,
+        },
+        subsections: (liveCat.children || []).map((child) => ({
+          id: child.id,
+          title: child.shortTitle || child.name,
+          description: child.description || '',
+          image: child.image || image,
+          popularItems: (Array.isArray(child.popularItems) ? child.popularItems : []) as string[],
+        })),
       };
     });
   }, [liveCategories]);
+
+  // Flat list of active sub-sections (parent headings removed)
+  const flatSubsections = useMemo(
+    () => buildActiveFlatSubsections(menuCategories, products),
+    [menuCategories, products]
+  );
 
   // Global Search states
   const [searchResults, setSearchResults] = useState<SearchResults>({ orders: [], quotes: [], posts: [] });
@@ -98,11 +106,7 @@ export default function MainLayout() {
 
   const [selectedCategory, setSelectedCategory] = useState<string>(() => {
     try {
-      const p = new URLSearchParams(window.location.search);
-      const cat = p.get('category');
-      if (cat) return cat;
-      const stored = sessionStorage.getItem('storefront_selected_category');
-      if (stored) return stored;
+      sessionStorage.removeItem('storefront_selected_category');
     } catch {}
     return 'all';
   });
@@ -110,9 +114,13 @@ export default function MainLayout() {
     try {
       const p = new URLSearchParams(window.location.search);
       const sub = p.get('subcategory');
-      if (sub) return sub;
+      const sec = p.get('section');
+      const cat = p.get('category');
+      if (sec && !LEGACY_PARENT_IDS.has(sec)) return sec;
+      if (sub && sub !== 'all') return sub;
+      if (cat && !LEGACY_PARENT_IDS.has(cat)) return cat;
       const stored = sessionStorage.getItem('storefront_selected_subcategory');
-      if (stored) return stored;
+      if (stored && !LEGACY_PARENT_IDS.has(stored)) return stored;
     } catch {}
     return 'all';
   });
@@ -135,14 +143,8 @@ export default function MainLayout() {
     }
   }, [selectedCategory, selectedSubcategory, location.pathname]);
 
-  // Mega-Menu & Mobile Nav States
-  const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
-  const [hoveredSubcategory, setHoveredSubcategory] = useState<string | null>(null);
-  const [isMegaMenuPinned, setIsMegaMenuPinned] = useState(false);
+  // Mobile Drawer State
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [expandedMobileCategory, setExpandedMobileCategory] = useState<string | null>('wedding');
-
-  const menuLeaveTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Modals & UI states
   const [isCartOpen, setIsCartOpen] = useState(false);
@@ -490,39 +492,7 @@ export default function MainLayout() {
     handleToggleShortlist
   } = useCart(showToast);
 
-  // Handle Mega-Menu Hover interactions
-  const handleCategoryMouseEnter = (catId: string) => {
-    if (typeof window !== 'undefined' && window.innerWidth < 1024) return;
-    if (menuLeaveTimeoutRef.current) {
-      clearTimeout(menuLeaveTimeoutRef.current);
-      menuLeaveTimeoutRef.current = null;
-    }
-    setHoveredCategory(catId);
-    const catData = CATEGORIES.find((c) => c.id === catId);
-    if (catData && catData.subsections.length > 0) {
-      setHoveredSubcategory((prev) => {
-        // If current hoveredSubcategory belongs to this category, keep it; else reset to first subsection
-        const exists = catData.subsections.some((s) => s.id === prev);
-        return exists ? prev : catData.subsections[0].id;
-      });
-    }
-  };
-
-  const handleCategoryMouseLeave = () => {
-    if (isMegaMenuPinned) return;
-    menuLeaveTimeoutRef.current = setTimeout(() => {
-      setHoveredCategory(null);
-    }, 220);
-  };
-
-  const handleCategoryClick = (catId: string) => {
-    setSelectedCategory(catId);
-    setSelectedSubcategory('all');
-    setSelectedStyleFilter('All');
-    setHoveredCategory(null);
-    setIsMegaMenuPinned(false);
-    setIsMobileMenuOpen(false);
-
+  const scrollToCatalog = () => {
     if (location.pathname !== '/') {
       navigate('/');
     }
@@ -534,28 +504,27 @@ export default function MainLayout() {
     }, 100);
   };
 
-  const handleSubcategoryClick = (catId: string, subId: string) => {
-    setSelectedCategory(catId);
+  const handleFlatSubsectionClick = (subId: string) => {
+    setSelectedCategory('all');
     setSelectedSubcategory(subId);
     setSelectedStyleFilter('All');
-    setHoveredCategory(null);
-    setIsMegaMenuPinned(false);
     setIsMobileMenuOpen(false);
+    scrollToCatalog();
+  };
 
-    if (location.pathname !== '/') {
-      navigate('/');
-    }
-    setTimeout(() => {
-      const catalogEl = document.getElementById('catalog');
-      if (catalogEl) {
-        catalogEl.scrollIntoView({ behavior: 'smooth' });
-      }
-    }, 100);
+  const handleCategoryClick = (_catId: string) => {
+    setSelectedCategory('all');
+    setSelectedSubcategory('all');
+    setSelectedStyleFilter('All');
+    setIsMobileMenuOpen(false);
+    scrollToCatalog();
+  };
+
+  const handleSubcategoryClick = (_catId: string, subId: string) => {
+    handleFlatSubsectionClick(subId);
   };
 
   const handleSelectProductDetail = (item: any) => {
-    setHoveredCategory(null);
-    setIsMegaMenuPinned(false);
     setIsMobileMenuOpen(false);
     setSelectedProductDetail(item);
   };
@@ -772,18 +741,12 @@ export default function MainLayout() {
         </div>
 
         {/* ==========================================
-            MEGA-MENU CATEGORY NAVIGATION BAR
+            FLAT SUB-SECTION CATEGORY NAVIGATION BAR
            ========================================== */}
         <CategoryMegaMenu
-          categories={menuCategories}
-          selectedCategory={selectedCategory}
-          hoveredCategory={hoveredCategory}
-          hoveredSubcategory={hoveredSubcategory}
-          onCategoryMouseEnter={handleCategoryMouseEnter}
-          onCategoryMouseLeave={handleCategoryMouseLeave}
-          onSubcategoryHover={(subId) => setHoveredSubcategory(subId)}
-          onCategoryClick={handleCategoryClick}
-          onSubcategoryClick={handleSubcategoryClick}
+          subsections={flatSubsections}
+          selectedSubcategory={selectedSubcategory}
+          onSelectSubsection={handleFlatSubsectionClick}
           onOpenDownloadCatalogue={handleOpenDownloadCatalogue}
         />
       </header>
@@ -800,7 +763,7 @@ export default function MainLayout() {
                 <span className="parent-firm-dept">Dyeing &amp; Tent Works.</span>
               </div>
             </div>
-            <span className="drawer-subtitle">Browse Categories</span>
+            <span className="drawer-subtitle">Browse Collections</span>
           </div>
           <button
             type="button"
@@ -873,55 +836,37 @@ export default function MainLayout() {
         <div className="drawer-content">
           <button
             type="button"
-            onClick={() => handleCategoryClick('all')}
-            className={`drawer-all-btn ${selectedCategory === 'all' ? 'active' : ''}`}
+            onClick={() => handleFlatSubsectionClick('all')}
+            className={`drawer-all-btn ${selectedSubcategory === 'all' ? 'active' : ''}`}
           >
-            <span>✨ All Categories &amp; Collections</span>
+            <span>✨ All Collections</span>
             <ArrowRight className="icon" />
           </button>
 
-          <div className="drawer-accordion-list">
-            {menuCategories.map((cat) => {
-              const isExpanded = expandedMobileCategory === cat.id;
+          <div className="drawer-flat-list">
+            {flatSubsections.map((sub) => {
+              const isSelected = selectedSubcategory === sub.id;
               return (
-                <div key={cat.id} className="drawer-accordion-item">
-                  <div
-                    className={`drawer-accordion-trigger ${isExpanded ? 'expanded' : ''}`}
-                    onClick={() => setExpandedMobileCategory(isExpanded ? null : cat.id)}
-                  >
-                    <div className="trigger-left">
-                      <span className="cat-icon">{cat.icon}</span>
-                      <span className="cat-title">{cat.title}</span>
-                    </div>
-                    <div className="trigger-right">
-                      {cat.badge && <span className="cat-badge">{cat.badge}</span>}
-                      <ChevronDown className={`chevron-icon ${isExpanded ? 'rotated' : ''}`} />
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => handleFlatSubsectionClick(sub.id)}
+                  className={`drawer-flat-item ${isSelected ? 'active' : ''}`}
+                >
+                  <div className="flat-item-left">
+                    <span className="cat-icon">{sub.icon}</span>
+                    <div className="flat-item-text">
+                      <span className="flat-item-title">{sub.title}</span>
+                      <span className="flat-item-desc">{sub.description}</span>
                     </div>
                   </div>
-
-                  {isExpanded && (
-                    <div className="drawer-subsections-list">
-                      <button
-                        type="button"
-                        onClick={() => handleCategoryClick(cat.id)}
-                        className="drawer-sub-all-btn"
-                      >
-                        All in {cat.shortTitle} →
-                      </button>
-                      {cat.subsections.map((sub) => (
-                        <button
-                          key={sub.id}
-                          type="button"
-                          onClick={() => handleSubcategoryClick(cat.id, sub.id)}
-                          className="drawer-sub-item-btn"
-                        >
-                          <span className="sub-title">{sub.title}</span>
-                          <span className="sub-desc">{sub.description}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </div>
+                  <div className="flat-item-right">
+                    {sub.productCount > 0 && (
+                      <span className="flat-item-count">{sub.productCount}</span>
+                    )}
+                    <ArrowRight className="flat-item-arrow" size={14} />
+                  </div>
+                </button>
               );
             })}
           </div>
@@ -973,6 +918,8 @@ export default function MainLayout() {
             setSelectedCategory,
             selectedSubcategory,
             setSelectedSubcategory,
+            flatSubsections,
+            handleFlatSubsectionClick,
             handleCategoryClick,
             handleSubcategoryClick,
             cart,
@@ -1223,45 +1170,22 @@ export default function MainLayout() {
               </div>
             </div>
 
-            {/* Wedding & Furniture Columns */}
-            <div className="footer-section">
-              <h4>Wedding &amp; Furniture</h4>
-              <ul>
-                <li><button type="button" onClick={() => handleSubcategoryClick('wedding', 'ceilings')}>Ceilings &amp; Canopies</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('wedding', 'mandaps')}>Mandaps</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('wedding', 'tents')}>Tents &amp; Shamianas</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('wedding', 'canopies')}>Canopies</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('wedding', 'table-covers')}>Table Covers</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('furniture', 'designer-chairs')}>Designer Chairs</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('furniture', 'plastic-chairs')}>Plastic Chairs</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('furniture', 'tables')}>Tables</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('furniture', 'sofas')}>Sofas &amp; Seating</button></li>
-              </ul>
-            </div>
-
-            {/* Catering & Decor Columns */}
-            <div className="footer-section">
-              <h4>Catering &amp; Decor</h4>
-              <ul>
-                <li><button type="button" onClick={() => handleSubcategoryClick('catering', 'crockery')}>Brass &amp; Silver Crockery</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('catering', 'serving-items')}>Chafing Dishes</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('catering', 'buffet-counters')}>Buffet Counters</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('decor', 'artificial-flowers')}>Artificial Flowers</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('decor', 'panels')}>Jali &amp; Mirror Panels</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('decor', 'lighting')}>Ambient Lighting</button></li>
-              </ul>
-            </div>
-
-            {/* Essentials & Custom Columns */}
-            <div className="footer-section">
-              <h4>Essentials &amp; Custom</h4>
-              <ul>
-                <li><button type="button" onClick={() => handleSubcategoryClick('event-essentials', 'coolers')}>Mist Coolers</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('event-essentials', 'fans')}>Industrial Fans</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('event-essentials', 'carpets')}>Red VIP Carpets</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('custom-manufacturing', 'custom-tents')}>Custom Tents</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('custom-manufacturing', 'custom-counters')}>Custom Counters</button></li>
-                <li><button type="button" onClick={() => handleSubcategoryClick('custom-manufacturing', 'custom-decor')}>Custom Décor</button></li>
+            {/* Flat Active Collections Grid (Parent Headings Removed) */}
+            <div className="footer-section footer-collections-wide">
+              <h4>Collections</h4>
+              <ul className="footer-flat-collections-grid">
+                <li>
+                  <button type="button" onClick={() => handleFlatSubsectionClick('all')}>
+                    ✨ All Collections
+                  </button>
+                </li>
+                {flatSubsections.map((sub) => (
+                  <li key={sub.id}>
+                    <button type="button" onClick={() => handleFlatSubsectionClick(sub.id)}>
+                      {sub.title}
+                    </button>
+                  </li>
+                ))}
               </ul>
             </div>
 

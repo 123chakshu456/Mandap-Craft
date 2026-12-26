@@ -15,7 +15,9 @@ import {
 
 import {
   CATEGORIES,
-  getCategoryById,
+  buildActiveFlatSubsections,
+  matchesFlatSubsection,
+  type FlatSubsectionItem,
 } from '../../constants';
 import { ProductCard, RecentlyViewedBar } from '../../features/products';
 import { HomeCarousel } from '../../features/carousel';
@@ -32,6 +34,7 @@ export default function HomePage() {
     setSelectedCategory,
     selectedSubcategory,
     setSelectedSubcategory,
+    flatSubsections: contextFlatSubsections,
     shortlist,
     handleToggleShortlist,
     cart,
@@ -55,6 +58,8 @@ export default function HomePage() {
     setSelectedCategory: Dispatch<SetStateAction<string>>;
     selectedSubcategory: string;
     setSelectedSubcategory: Dispatch<SetStateAction<string>>;
+    flatSubsections?: FlatSubsectionItem[];
+    handleFlatSubsectionClick?: (subId: string) => void;
     handleCategoryClick: (catId: string) => void;
     handleSubcategoryClick: (catId: string, subId: string) => void;
     shortlist: string[];
@@ -115,14 +120,12 @@ export default function HomePage() {
   // Filtered & Sorted Products from API
   const displayedItems = useMemo(() => {
     const filtered = products.filter((item: Product) => {
-      // Category filter
-      const matchesCategory = selectedCategory === 'all' || item.categoryId === selectedCategory;
+      // Sub-section filter (flat navigation — parent headings removed)
+      const matchesSubcategory = matchesFlatSubsection(item, selectedSubcategory);
 
-      // Subcategory filter
-      const matchesSubcategory = selectedSubcategory === 'all' ||
-        item.subcategoryId === selectedSubcategory ||
-        (selectedSubcategory === 'chairs' && (item.subcategoryId === 'designer-chairs' || item.subcategoryId === 'plastic-chairs' || item.subSubcategoryId === 'plastic-chairs')) ||
-        (selectedSubcategory === 'plastic-chairs' && (item.subcategoryId === 'plastic-chairs' || item.subSubcategoryId === 'plastic-chairs'));
+      // Keep legacy category filter only when no specific sub-section is active
+      const matchesCategory =
+        selectedSubcategory !== 'all' || selectedCategory === 'all' || item.categoryId === selectedCategory;
 
       // Style filter
       const matchesStyle = selectedStyleFilter === 'All' || item.style === selectedStyleFilter;
@@ -237,10 +240,18 @@ export default function HomePage() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleLoadNextBatch, visibleCount, displayedItems.length, isLoadingMore]);
 
-  // Active category object for subcategory chips in Catalog
-  const activeCategoryObj = useMemo(() => {
-    return getCategoryById(selectedCategory);
-  }, [selectedCategory]);
+  // Active flat sub-section list & selected item
+  const flatSubsections = useMemo(() => {
+    if (contextFlatSubsections && contextFlatSubsections.length > 0) {
+      return contextFlatSubsections;
+    }
+    return buildActiveFlatSubsections(CATEGORIES, products);
+  }, [contextFlatSubsections, products]);
+
+  const activeSubsectionObj = useMemo(() => {
+    if (selectedSubcategory === 'all') return undefined;
+    return flatSubsections.find((s) => s.id === selectedSubcategory);
+  }, [flatSubsections, selectedSubcategory]);
 
   // Reset all catalog filters
   const handleClearFilters = () => {
@@ -319,7 +330,7 @@ export default function HomePage() {
             <div className="header-content">
               <span className="section-label">Live Inventory &amp; Staging Catalog</span>
               <h2>
-                {selectedCategory === 'all' ? 'All Wedding & Event Infrastructure' : `${activeCategoryObj?.title || 'Collection'} Catalog`}
+                {activeSubsectionObj ? `${activeSubsectionObj.title} Catalog` : 'All Wedding & Event Infrastructure'}
               </h2>
               <p>
                 Browse commercial pricing, technical specifications, and real site installations. Direct booking with transparent logistics.
@@ -331,12 +342,12 @@ export default function HomePage() {
               {handleOpenDownloadCatalogue && (
                 <button
                   type="button"
-                  onClick={() => handleOpenDownloadCatalogue(selectedCategory)}
+                  onClick={() => handleOpenDownloadCatalogue(activeSubsectionObj?.categoryId || 'all')}
                   className="download-catalogue-btn"
-                  title={`Download ${selectedCategory === 'all' ? 'Master' : activeCategoryObj?.shortTitle || 'Category'} PDF Specification Catalogue`}
+                  title={`Download ${activeSubsectionObj ? activeSubsectionObj.title : 'Master'} PDF Specification Catalogue`}
                 >
                   <Download className="icon" />
-                  <span>Download {selectedCategory === 'all' ? 'Master' : activeCategoryObj?.shortTitle || 'Category'} Catalogue (PDF)</span>
+                  <span>Download {activeSubsectionObj ? activeSubsectionObj.title : 'Master'} Catalogue (PDF)</span>
                   <span className="pdf-tag">Specs Only</span>
                 </button>
               )}
@@ -386,85 +397,52 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Category Filter Tabs Bar in Catalog */}
+          {/* Flat Active Sub-Section Filter Chips Bar in Catalog */}
           <div className="catalog-category-bar">
-            <div className="category-tabs-scroll">
-              
+            <div className="category-tabs-scroll flat-chips-wrap">
               <button
                 type="button"
                 onClick={() => {
                   setSelectedCategory('all');
                   setSelectedSubcategory('all');
                 }}
-                className={`catalog-cat-tab ${selectedCategory === 'all' ? 'active' : ''}`}
+                className={`catalog-cat-tab ${selectedSubcategory === 'all' ? 'active' : ''}`}
               >
-                ✨ All Categories
+                ✨ All Collections
               </button>
 
-              {CATEGORIES.map((cat) => {
-                const isSelected = selectedCategory === cat.id;
+              {flatSubsections.map((sub) => {
+                const isSelected = selectedSubcategory === sub.id;
                 return (
                   <button
-                    key={cat.id}
+                    key={sub.id}
                     type="button"
                     onClick={() => {
-                      setSelectedCategory(cat.id);
-                      setSelectedSubcategory('all');
+                      setSelectedCategory('all');
+                      setSelectedSubcategory(sub.id);
                     }}
                     className={`catalog-cat-tab ${isSelected ? 'active' : ''}`}
                   >
-                    <span>{cat.icon}</span>
-                    <span>{cat.title}</span>
+                    <span>{sub.icon}</span>
+                    <span>{sub.title}</span>
+                    {sub.productCount > 0 && (
+                      <span className="tab-count">{sub.productCount}</span>
+                    )}
                   </button>
                 );
               })}
             </div>
           </div>
 
-          {/* Subcategory Filter Chips (Shown when a category is selected) */}
-          {activeCategoryObj && (
-            <div className="catalog-subcategory-chips-bar">
-              <span className="sub-filter-label">Subsections:</span>
-              <div className="chips-list">
-                <button
-                  type="button"
-                  onClick={() => setSelectedSubcategory('all')}
-                  className={`sub-chip ${selectedSubcategory === 'all' ? 'active' : ''}`}
-                >
-                  All {activeCategoryObj.shortTitle}
-                </button>
-
-                {activeCategoryObj.subsections.map((sub) => {
-                  const isSubActive = selectedSubcategory === sub.id;
-                  return (
-                    <button
-                      key={sub.id}
-                      type="button"
-                      onClick={() => setSelectedSubcategory(sub.id)}
-                      className={`sub-chip ${isSubActive ? 'active' : ''}`}
-                    >
-                      {sub.title}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
           {/* Active Filter Breadcrumbs Indicator */}
-          {(selectedCategory !== 'all' || selectedSubcategory !== 'all' || selectedStyleFilter !== 'All' || searchQuery) && (
+          {(selectedSubcategory !== 'all' || selectedStyleFilter !== 'All' || searchQuery) && (
             <div className="active-filters-breadcrumb">
               <div className="breadcrumb-info">
                 <Filter className="icon" />
                 <span className="text">Active Filters:</span>
-                {selectedCategory !== 'all' && (
+                {activeSubsectionObj && (
                   <span className="filter-tag">
-                    Category: <strong>{activeCategoryObj?.title}</strong>
-                  </span>
-                )}
-                {selectedSubcategory !== 'all' && (
-                  <span className="filter-tag">
-                    Subsection: <strong>{activeCategoryObj?.subsections.find(s => s.id === selectedSubcategory)?.title}</strong>
+                    Section: <strong>{activeSubsectionObj.title}</strong>
                   </span>
                 )}
                 {selectedStyleFilter !== 'All' && (

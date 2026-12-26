@@ -51,28 +51,25 @@ export const ProductEditorPage: React.FC = () => {
   const [filters, setFilters] = useState<Filter[]>([]);
   const [badges, setBadges] = useState<Badge[]>([]);
 
-  // Default category / subcategory / sub-subcategory from navigation state or localStorage when creating a new SKU
+  // Default section / sub-type from navigation state or localStorage when creating a new SKU
   const defaultCategory =
     (location.state as any)?.category ||
     localStorage.getItem('admin_products_filter_category') ||
-    'wedding';
+    'ceilings';
   const defaultSubcategory =
     (location.state as any)?.subcategory ||
     localStorage.getItem('admin_products_filter_subcategory') ||
-    'mandaps';
-  const defaultSubSubcategory =
-    (location.state as any)?.subSubcategory ||
-    localStorage.getItem('admin_products_filter_subsubcategory') ||
     '';
+  const defaultSubSubcategory = '';
 
   // Form State
   const [form, setForm] = useState<Partial<Product>>({
     name: '',
     sku: '',
     slug: '',
-    categoryId: defaultCategory !== 'all' ? defaultCategory : 'wedding',
-    subcategoryId: defaultSubcategory !== 'all' ? defaultSubcategory : 'mandaps',
-    subSubcategoryId: defaultSubSubcategory !== 'all' ? defaultSubSubcategory : '',
+    categoryId: defaultCategory !== 'all' ? defaultCategory : 'ceilings',
+    subcategoryId: defaultSubcategory !== 'all' ? defaultSubcategory : '',
+    subSubcategoryId: defaultSubSubcategory,
     style: 'Traditional',
     price: 0,
     compareAtPrice: 0,
@@ -212,11 +209,9 @@ export const ProductEditorPage: React.FC = () => {
     }
   }, [id, isEditing]);
 
-  // Derived subcategories & sub-subcategories based on selection
+  // Derived sub-types based on selected flat section
   const currentCategory = categories.find((c) => c.id === form.categoryId);
   const subcategories = currentCategory?.children || [];
-  const currentSubcategory = subcategories.find((s) => s.id === form.subcategoryId);
-  const subSubcategories = currentSubcategory?.children || [];
 
   // Handlers
   const handleAddFeature = () => {
@@ -684,7 +679,7 @@ export const ProductEditorPage: React.FC = () => {
         </button>
 
         <button type="button" style={tabButtonStyle('category')} onClick={() => setActiveTab('category')}>
-          <span>Category Hierarchy</span>
+          <span>Section &amp; Type</span>
         </button>
 
         <button type="button" style={tabButtonStyle('pricing')} onClick={() => setActiveTab('pricing')}>
@@ -934,30 +929,29 @@ export const ProductEditorPage: React.FC = () => {
           </div>
         )}
 
-        {/* 2. CATEGORY HIERARCHY */}
+        {/* 2. SECTION & SUB-TYPE */}
         {activeTab === 'category' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
             <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f1f5f9', margin: '0 0 4px' }}>
-              Hierarchical Category Assignment
+              Section &amp; Sub-Type Assignment
             </h3>
             <p style={{ fontSize: '0.82rem', color: '#64748b', margin: 0 }}>
-              Assign this SKU to the exact tier within the 3-level catalog taxonomy.
+              Assign this SKU to a flat storefront Section and an optional Sub-Type.
             </p>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '18px' }}>
-              {/* Level 1: Category */}
+              {/* Flat Section */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Level 1: Main Category *
+                  Section *
                 </label>
                 <select
                   value={form.categoryId || ''}
                   onChange={(e) => {
                     const nextCatId = e.target.value;
-                    const nextCat = categories.find((c) => c.id === nextCatId);
                     updateForm({
                       categoryId: nextCatId,
-                      subcategoryId: nextCat?.children?.[0]?.id || '',
+                      subcategoryId: '',
                       subSubcategoryId: '',
                     });
                   }}
@@ -981,10 +975,10 @@ export const ProductEditorPage: React.FC = () => {
                 </select>
               </div>
 
-              {/* Level 2: Subcategory */}
+              {/* Optional Sub-Type */}
               <div>
                 <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Level 2: Subcategory
+                  Sub-Type (Optional)
                 </label>
                 <select
                   value={form.subcategoryId || ''}
@@ -1006,39 +1000,10 @@ export const ProductEditorPage: React.FC = () => {
                     cursor: 'pointer',
                   }}
                 >
-                  <option value="">None / Unassigned</option>
+                  <option value="">None / General</option>
                   {subcategories.map((sc) => (
                     <option key={sc.id} value={sc.id}>
                       {sc.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Level 3: Sub-Subcategory */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.78rem', fontWeight: 600, color: '#94a3b8', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Level 3: Micro Subcategory
-                </label>
-                <select
-                  value={form.subSubcategoryId || ''}
-                  onChange={(e) => updateForm({ subSubcategoryId: e.target.value })}
-                  style={{
-                    width: '100%',
-                    padding: '10px 14px',
-                    background: '#080d18',
-                    border: '1px solid #1e293b',
-                    borderRadius: '8px',
-                    color: '#f1f5f9',
-                    fontSize: '0.9rem',
-                    outline: 'none',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <option value="">None / Unassigned</option>
-                  {subSubcategories.map((ss) => (
-                    <option key={ss.id} value={ss.id}>
-                      {ss.name}
                     </option>
                   ))}
                 </select>

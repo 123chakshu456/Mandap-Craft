@@ -144,7 +144,7 @@ export const AdminLayout: React.FC = () => {
           </NavLink>
           <NavLink to="/admin/categories" style={navItemStyle}>
             <Layers size={17} />
-            <span>Categories (3-Tier)</span>
+            <span>Sections &amp; Types</span>
           </NavLink>
           <NavLink to="/admin/filters" style={navItemStyle}>
             <Sliders size={17} />

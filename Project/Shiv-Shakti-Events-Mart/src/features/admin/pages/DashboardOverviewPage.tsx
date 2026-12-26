@@ -1170,7 +1170,7 @@ export const DashboardOverviewPage: React.FC = () => {
                   <th style={{ padding: '10px 14px', width: '56px' }}>Image</th>
                   <th style={{ padding: '10px 14px', width: '150px' }}>SKU Code</th>
                   <th style={{ padding: '10px 14px' }}>Product Details</th>
-                  <th style={{ padding: '10px 14px' }}>Category & Route</th>
+                  <th style={{ padding: '10px 14px' }}>Section &amp; Sub-Type</th>
                   <th style={{ padding: '10px 14px' }}>Price</th>
                   <th style={{ padding: '10px 14px' }}>Status</th>
                   <th style={{ padding: '10px 14px', width: '180px' }}>Upload Timing</th>

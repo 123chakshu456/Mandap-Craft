@@ -90,7 +90,7 @@ export function buildCatalogueHtml(options: GenerateCataloguePdfOptions): string
             <div class="product-badge-row">
               <span class="sku-pill">${escapeHtml(sku)}</span>
               <span class="style-pill">${escapeHtml(style)}</span>
-              ${product.subcategoryId ? `<span class="sub-pill">${escapeHtml(product.subcategoryId)}</span>` : ''}
+              ${product.subcategoryId ? `<span class="sub-pill">${escapeHtml(product.subcategoryId.replace(/[-_]+/g, ' '))}</span>` : ''}
             </div>
 
             <h3 class="product-name">${escapeHtml(product.name)}</h3>

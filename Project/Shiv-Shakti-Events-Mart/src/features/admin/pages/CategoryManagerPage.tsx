@@ -205,7 +205,7 @@ export const CategoryManagerPage: React.FC = () => {
                   fontWeight: 600,
                 }}
               >
-                Level {node.level}
+                {node.level === 1 ? 'Section' : 'Sub-Type'}
               </span>
               {node.productCount !== undefined && node.productCount > 0 && (
                 <span style={{ fontSize: '0.7rem', color: '#34d399', display: 'flex', alignItems: 'center', gap: '3px' }}>
@@ -217,8 +217,8 @@ export const CategoryManagerPage: React.FC = () => {
 
           {/* Right: Actions */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-            {/* Add Child button if level < 3 */}
-            {node.level < 3 && (
+            {/* Add Sub-Type button if level < 2 */}
+            {node.level < 2 && (
               <button
                 type="button"
                 onClick={() => handleOpenCreate(node.id, node.level + 1)}
@@ -236,7 +236,7 @@ export const CategoryManagerPage: React.FC = () => {
                   gap: '4px',
                 }}
               >
-                <Plus size={12} /> Add Sub
+                <Plus size={12} /> Add Sub-Type
               </button>
             )}
 
@@ -316,10 +316,10 @@ export const CategoryManagerPage: React.FC = () => {
       >
         <div>
           <h1 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#f8fafc', margin: 0 }}>
-            3-Tier Category Taxonomy Manager
+            Sections &amp; Sub-Types Manager
           </h1>
           <p style={{ fontSize: '0.82rem', color: '#64748b', margin: '4px 0 0' }}>
-            Structure and maintain Root Verticals (L1), Subcategories (L2), and Sub-subcategories (L3).
+            Manage flat storefront Sections and their optional Sub-Types.
           </p>
         </div>
 
@@ -341,7 +341,7 @@ export const CategoryManagerPage: React.FC = () => {
           }}
         >
           <Plus size={16} />
-          <span>Add Root Category</span>
+          <span>Add Section</span>
         </button>
       </div>
 
@@ -372,7 +372,7 @@ export const CategoryManagerPage: React.FC = () => {
         <Modal
           isOpen={modalOpen}
           onClose={() => setModalOpen(false)}
-          title={editingCategory.id ? `Edit Category: ${editingCategory.name}` : `Create Level ${targetLevel} Category`}
+          title={editingCategory.id ? `Edit ${editingCategory.level === 1 ? 'Section' : 'Sub-Type'}: ${editingCategory.name}` : `Create ${targetLevel === 1 ? 'Section' : 'Sub-Type'}`}
           maxWidth="640px"
           footer={
             <>

@@ -487,10 +487,25 @@ export const dataManagementService = {
 
         const finalName = name || existingProduct.name;
 
-        // 2. Category & Subcategory resolution
-        const rowCategory = String(getCol(row, 'category', 'categoryid', 'vertical')).trim();
-        const rowSubcategory = String(getCol(row, 'subcategory', 'subcategoryid', 'sub category')).trim();
-        const rowSubSubcategory = String(getCol(row, 'subsubcategory', 'subsubcategoryid')).trim();
+        // 2. Section & Sub-Type resolution (with automatic promotion for legacy parent spreadsheets)
+        const LEGACY_PARENTS = new Set(['wedding', 'furniture', 'catering', 'decor', 'event-essentials', 'custom-manufacturing']);
+        let rowCategory = String(getCol(row, 'section', 'sectionid', 'category', 'categoryid', 'vertical')).trim();
+        let rowSubcategory = String(getCol(row, 'subtype', 'sub type', 'subcategory', 'subcategoryid', 'sub category')).trim();
+        let rowSubSubcategory = String(getCol(row, 'subsubcategory', 'subsubcategoryid')).trim();
+
+        if (LEGACY_PARENTS.has(rowCategory.toLowerCase())) {
+          if (rowSubSubcategory === 'plastic-chairs' || rowSubcategory === 'plastic-chairs') {
+            rowCategory = 'plastic-chairs';
+            rowSubcategory = '';
+            rowSubSubcategory = '';
+          } else if (rowSubcategory) {
+            rowCategory = rowSubcategory;
+            rowSubcategory = rowSubSubcategory;
+            rowSubSubcategory = '';
+          } else {
+            rowCategory = '';
+          }
+        }
 
         // 3. Pricing resolution (accurately parses 'Price (₹)' and 'Compare Price (₹)')
         const rawPrice = getCol(row, 'price', 'rate', 'cost', 'mrp', 'rental price');
@@ -571,7 +586,7 @@ export const dataManagementService = {
 
         // 9. Execute Update or Create
         if (existingProduct) {
-          const categoryId = rowCategory || existingProduct.categoryId || routeCategory || 'wedding';
+          const categoryId = rowCategory || existingProduct.categoryId || routeCategory || 'ceilings';
           const subcategoryId = rowSubcategory || (rowCategory ? null : existingProduct.subcategoryId) || routeSubcategory || null;
           const subSubcategoryId = rowSubSubcategory || (rowSubcategory ? null : existingProduct.subSubcategoryId) || routeSubSubcategory || null;
 
@@ -596,7 +611,7 @@ export const dataManagementService = {
           });
           updatedCount++;
         } else {
-          const categoryId = rowCategory || routeCategory || 'wedding';
+          const categoryId = rowCategory || routeCategory || 'ceilings';
           const subcategoryId = rowSubcategory || routeSubcategory || null;
           const subSubcategoryId = rowSubSubcategory || routeSubSubcategory || null;
 
@@ -745,12 +760,10 @@ export const dataManagementService = {
         return {
           'SKU': p.sku || '',
           'Product Name': p.name || '',
-          'Category Name': catName,
-          'Category': p.categoryId || '',
-          'Subcategory Name': subName,
-          'Subcategory': p.subcategoryId || '',
-          'Sub-Subcategory Name': subSubName,
-          'Sub-Subcategory': p.subSubcategoryId || '',
+          'Section Name': catName,
+          'Section': p.categoryId || '',
+          'Sub-Type Name': subName,
+          'Sub-Type': p.subcategoryId || '',
           'Style': p.style || '',
           'Price (₹)': p.price ?? 0,
           'Compare Price (₹)': p.compareAtPrice || '',
@@ -840,17 +853,17 @@ export const dataManagementService = {
         const subcatSet = new Set(items.map((i) => i.subcategoryId).filter(Boolean));
         const inStockCount = items.filter((i) => i.inStock).length;
         return {
-          'Category Name': catName,
-          'Category Code': catKey,
+          'Section Name': catName,
+          'Section Code': catKey,
           'Total Products': items.length,
           'In Stock': inStockCount,
           'Out of Stock': items.length - inStockCount,
-          'Total Subcategories': subcatSet.size,
+          'Total Sub-Types': subcatSet.size,
         };
       });
       const summarySheet = xlsx.utils.json_to_sheet(summaryRows);
       summarySheet['!cols'] = autoFitColumns(summaryRows);
-      xlsx.utils.book_append_sheet(workbook, summarySheet, sanitizeSheetName('Category Summary', sheetNames));
+      xlsx.utils.book_append_sheet(workbook, summarySheet, sanitizeSheetName('Section Summary', sheetNames));
 
       // 3. Dedicated Sheet for each Category
       for (const [catKey, items] of Object.entries(catGroups)) {
@@ -872,11 +885,10 @@ export const dataManagementService = {
   async generateExcelTemplate() {
     const sampleRows = [
       {
-        'SKU': 'SKU-WED-SAMPLE01',
+        'SKU': 'SKU-MAN-SAMPLE01',
         'Product Name': 'Royal Golden Carved Mandap Pillar Set',
-        'Category': 'wedding',
-        'Subcategory': 'mandaps',
-        'Sub-Subcategory': 'royal-carved-teak-mandaps',
+        'Section': 'mandaps',
+        'Sub-Type': '',
         'Style': 'Royal',
         'Price (₹)': 45000,
         'Compare Price (₹)': 55000,
@@ -888,11 +900,10 @@ export const dataManagementService = {
         'Tag': 'Royal Collection',
       },
       {
-        'SKU': 'SKU-WED-SAMPLE02',
+        'SKU': 'SKU-CEI-SAMPLE02',
         'Product Name': 'Triple-Tier Scalloped Velvet Mandap Ceiling',
-        'Category': 'wedding',
-        'Subcategory': 'ceilings',
-        'Sub-Subcategory': 'scalloped-velvet-ceilings',
+        'Section': 'ceilings',
+        'Sub-Type': 'designer-fabric-ceilings',
         'Style': 'Traditional',
         'Price (₹)': 75000,
         'Compare Price (₹)': 90000,
@@ -904,11 +915,10 @@ export const dataManagementService = {
         'Tag': 'Original Masterpiece',
       },
       {
-        'SKU': 'SKU-FURN-SAMPLE03',
+        'SKU': 'SKU-CHR-SAMPLE03',
         'Product Name': 'Maharaja High-Back Gold Carved Throne Chair',
-        'Category': 'furniture',
-        'Subcategory': 'chairs',
-        'Sub-Subcategory': '',
+        'Section': 'chairs',
+        'Sub-Type': 'wooden-dining-chairs',
         'Style': 'Royal',
         'Price (₹)': 18000,
         'Compare Price (₹)': 22000,
@@ -918,6 +928,21 @@ export const dataManagementService = {
         'Description': 'Hand-carved lion motif bride & groom throne chairs cushioned in crimson velvet.',
         'Features': 'Solid wood frame | High-density memory foam | Gold leaf gilding',
         'Tag': 'Bestseller',
+      },
+      {
+        'SKU': 'SKU-PC-SAMPLE04',
+        'Product Name': 'Heavy-Duty Plastic Event Chair',
+        'Section': 'plastic-chairs',
+        'Sub-Type': '',
+        'Style': 'Modern',
+        'Price (₹)': 850,
+        'Compare Price (₹)': 1000,
+        'Status': 'PUBLISHED',
+        'In Stock': 'YES',
+        'Image URL': 'https://res.cloudinary.com/owbjdijm/image/upload/v1791578629/shiv-shakti-products/sse-pc-s01_supreme_plastic_chair_with_arms.jpg',
+        'Description': 'Commercial stackable molded plastic armchair for events and banquets.',
+        'Features': 'UV stabilized virgin polymer | Stackable design | High load capacity',
+        'Tag': 'Plastic Collection',
       },
     ];
 

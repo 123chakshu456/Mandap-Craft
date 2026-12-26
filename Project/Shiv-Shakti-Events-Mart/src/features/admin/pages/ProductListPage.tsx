@@ -287,19 +287,6 @@ export const ProductListPage: React.FC = () => {
     return [];
   }, [categories, selectedCategory]);
 
-  // Available sub-subcategories strictly under selected subcategory
-  const availableSubSubcategories = useMemo(() => {
-    if (selectedSubcategory !== 'all' && selectedSubcategory !== '') {
-      for (const cat of categories) {
-        const sub = cat.children?.find((s) => s.id === selectedSubcategory || s.slug === selectedSubcategory);
-        if (sub && sub.children && sub.children.length > 0) {
-          return sub.children;
-        }
-      }
-    }
-    return [];
-  }, [categories, selectedSubcategory]);
-
   // Validate that selected category, subcategory, and sub-subcategory exist once categories tree is loaded
   useEffect(() => {
     if (categories.length === 0) return;
@@ -314,28 +301,13 @@ export const ProductListPage: React.FC = () => {
       if (selectedSubcategory !== 'all' && selectedSubcategory !== '') {
         const sub = cat.children?.find((sc) => sc.id === selectedSubcategory || sc.slug === selectedSubcategory);
         if (!sub) {
-          const firstSub = cat.children?.[0]?.id || '';
-          setSelectedSubcategory(firstSub);
-          const firstSubSub = cat.children?.[0]?.children?.[0]?.id || '';
-          setSelectedSubSubcategory(firstSubSub);
+          setSelectedSubcategory('all');
+          setSelectedSubSubcategory('all');
           return;
         }
-        if (selectedSubSubcategory !== 'all' && selectedSubSubcategory !== '') {
-          const subSubExists = sub.children?.some((ssc) => ssc.id === selectedSubSubcategory || ssc.slug === selectedSubSubcategory);
-          if (!subSubExists) {
-            setSelectedSubSubcategory(sub.children?.[0]?.id || '');
-          }
-        } else if (sub.children && sub.children.length > 0) {
-          setSelectedSubSubcategory(sub.children[0].id);
-        }
-      } else if (cat.children && cat.children.length > 0) {
-        const firstSub = cat.children[0].id;
-        setSelectedSubcategory(firstSub);
-        const firstSubSub = cat.children[0].children?.[0]?.id || '';
-        setSelectedSubSubcategory(firstSubSub);
       }
     }
-  }, [categories, selectedCategory, selectedSubcategory, selectedSubSubcategory]);
+  }, [categories, selectedCategory, selectedSubcategory]);
 
   // Category, Subcategory & Sub-subcategory display label helpers
   const getCategoryLabel = (catId?: string | null) => {
@@ -931,22 +903,14 @@ export const ProductListPage: React.FC = () => {
           />
         </div>
 
-        {/* Category filter */}
+        {/* Section filter */}
         <select
           value={selectedCategory}
           onChange={(e) => {
             const nextCatId = e.target.value;
             setSelectedCategory(nextCatId);
-            if (nextCatId === 'all') {
-              setSelectedSubcategory('all');
-              setSelectedSubSubcategory('all');
-            } else {
-              const catObj = categories.find((c) => c.id === nextCatId || c.slug === nextCatId);
-              const firstSub = catObj?.children?.[0]?.id || '';
-              const firstSubSub = catObj?.children?.[0]?.children?.[0]?.id || '';
-              setSelectedSubcategory(firstSub);
-              setSelectedSubSubcategory(firstSubSub);
-            }
+            setSelectedSubcategory('all');
+            setSelectedSubSubcategory('all');
             setPage(1);
           }}
           style={{
@@ -961,7 +925,7 @@ export const ProductListPage: React.FC = () => {
             cursor: 'pointer',
           }}
         >
-          <option value="all">All Categories</option>
+          <option value="all">All Sections</option>
           {categories.map((cat) => (
             <option key={cat.id} value={cat.id}>
               {cat.shortTitle || cat.name}
@@ -969,15 +933,12 @@ export const ProductListPage: React.FC = () => {
           ))}
         </select>
 
-        {/* Subcategory filter */}
+        {/* Sub-Type filter */}
         <select
-          value={selectedCategory === 'all' ? '' : selectedSubcategory}
+          value={selectedCategory === 'all' ? 'all' : selectedSubcategory}
           onChange={(e) => {
-            const nextSubId = e.target.value;
-            setSelectedSubcategory(nextSubId);
-            const subObj = availableSubcategories.find((s) => s.id === nextSubId || s.slug === nextSubId);
-            const firstSubSub = subObj?.children?.[0]?.id || '';
-            setSelectedSubSubcategory(firstSubSub);
+            setSelectedSubcategory(e.target.value);
+            setSelectedSubSubcategory('all');
             setPage(1);
           }}
           disabled={selectedCategory === 'all' || availableSubcategories.length === 0}
@@ -995,49 +956,18 @@ export const ProductListPage: React.FC = () => {
           }}
         >
           {selectedCategory === 'all' ? (
-            <option value="" disabled>Select Category First</option>
+            <option value="all">Select Section First</option>
           ) : availableSubcategories.length === 0 ? (
-            <option value="" disabled>No Subcategories</option>
+            <option value="all">No Sub-Types</option>
           ) : (
-            availableSubcategories.map((sc) => (
-              <option key={sc.id} value={sc.id}>
-                {sc.name}
-              </option>
-            ))
-          )}
-        </select>
-
-        {/* Sub-subcategory filter */}
-        <select
-          value={selectedCategory === 'all' || selectedSubcategory === 'all' ? '' : selectedSubSubcategory}
-          onChange={(e) => {
-            setSelectedSubSubcategory(e.target.value);
-            setPage(1);
-          }}
-          disabled={selectedCategory === 'all' || selectedSubcategory === 'all' || availableSubSubcategories.length === 0}
-          style={{
-            padding: '9px 12px',
-            background: '#080d18',
-            border: '1px solid #1e293b',
-            borderRadius: '8px',
-            color: selectedSubSubcategory !== 'all' && selectedSubSubcategory !== '' ? '#818cf8' : '#cbd5e1',
-            fontWeight: selectedSubSubcategory !== 'all' && selectedSubSubcategory !== '' ? 600 : 400,
-            fontSize: '0.82rem',
-            outline: 'none',
-            cursor: selectedCategory === 'all' || selectedSubcategory === 'all' || availableSubSubcategories.length === 0 ? 'not-allowed' : 'pointer',
-            opacity: selectedCategory === 'all' || selectedSubcategory === 'all' || availableSubSubcategories.length === 0 ? 0.6 : 1,
-          }}
-        >
-          {selectedCategory === 'all' || selectedSubcategory === 'all' ? (
-            <option value="" disabled>Select Subcategory First</option>
-          ) : availableSubSubcategories.length === 0 ? (
-            <option value="" disabled>No Sub-subcategories</option>
-          ) : (
-            availableSubSubcategories.map((ssc) => (
-              <option key={ssc.id} value={ssc.id}>
-                {ssc.shortTitle || ssc.name}
-              </option>
-            ))
+            <>
+              <option value="all">All Sub-Types</option>
+              {availableSubcategories.map((sc) => (
+                <option key={sc.id} value={sc.id}>
+                  {sc.name}
+                </option>
+              ))}
+            </>
           )}
         </select>
 
@@ -1235,7 +1165,7 @@ export const ProductListPage: React.FC = () => {
                     {renderSortIndicator('name')}
                   </div>
                 </th>
-                <th style={{ padding: '12px 14px' }}>Category Hierarchy</th>
+                <th style={{ padding: '12px 14px' }}>Section &amp; Sub-Type</th>
                 <th
                   onClick={() => handleHeaderSort('price')}
                   style={{ padding: '12px 14px', cursor: 'pointer', userSelect: 'none' }}
@@ -1839,11 +1769,11 @@ export const ProductListPage: React.FC = () => {
         >
           <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
             <p style={{ margin: 0, fontSize: '0.85rem', color: '#94a3b8' }}>
-              Select the new parent category for all {selectedIds.length} currently selected products.
+              Select the new section for all {selectedIds.length} currently selected products.
             </p>
             <div>
               <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '6px', textTransform: 'uppercase' }}>
-                Destination Category
+                Destination Section
               </label>
               <select
                 value={bulkTargetCategoryId}
@@ -1860,7 +1790,7 @@ export const ProductListPage: React.FC = () => {
                   cursor: 'pointer',
                 }}
               >
-                <option value="">-- Choose Category --</option>
+                <option value="">-- Choose Section --</option>
                 {categories.map((cat) => (
                   <option key={cat.id} value={cat.id}>
                     {cat.shortTitle || cat.name}

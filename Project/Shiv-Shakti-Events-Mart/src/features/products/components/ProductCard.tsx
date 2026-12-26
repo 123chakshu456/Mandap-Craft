@@ -7,6 +7,13 @@ import { formatModelLabel } from '../../../shared/utils/formatters';
 import WhatsAppIcon from '../../../shared/components/icons/WhatsAppIcon';
 import { getProductWhatsAppUrl, shareProductToWhatsApp, ENABLE_WHATSAPP_CHAT } from '../../../shared/utils/whatsapp';
 
+const formatTaxonomyLabel = (raw?: string | null): string => {
+  if (!raw) return '';
+  return raw
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b\w/g, (ch) => ch.toUpperCase());
+};
+
 export interface MachineModelVariant {
   model: string;
   motor?: string;
@@ -38,6 +45,7 @@ export default function ProductCard({
 }: ProductCardProps) {
   const categoryData = getCategoryById(item.categoryId || '');
   const subcategoryData = categoryData?.subsections.find((s) => s.id === item.subcategoryId);
+  const subTypeLabel = subcategoryData?.title || formatTaxonomyLabel(item.subcategoryId);
 
   // Extract all available images
   const rawImages: string[] = [];
@@ -318,15 +326,17 @@ export default function ProductCard({
 
       {/* ── PRODUCT CONTENT ── */}
       <div className="card-content">
-        {/* Category & Subcategory Breadcrumb Pill */}
+        {/* Section & Optional Sub-Type Breadcrumb Pill */}
         <div className="card-category-crumb">
           <span className="cat-badge-text">
-            {categoryData?.icon} {categoryData?.shortTitle || item.categoryId?.toUpperCase()}
+            {categoryData?.icon} {categoryData?.shortTitle || formatTaxonomyLabel(item.categoryId)}
           </span>
-          <span className="crumb-separator">/</span>
-          <span className="sub-badge-text">
-            {subcategoryData?.title || item.subcategoryId}
-          </span>
+          {subTypeLabel && (
+            <>
+              <span className="crumb-separator">/</span>
+              <span className="sub-badge-text">{subTypeLabel}</span>
+            </>
+          )}
           {item.pricingUnit === 'PER_SQFT' && (
             <span
               style={{

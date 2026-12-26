@@ -538,6 +538,30 @@
       grid-template-columns: repeat(6, 1fr);
     }
 
+    .footer-collections-wide {
+      @include md {
+        grid-column: span 2;
+      }
+
+      @include lg {
+        grid-column: span 4;
+      }
+
+      .footer-flat-collections-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: $spacing-2 $spacing-4;
+
+        @include sm {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        li {
+          margin: 0;
+        }
+      }
+    }
+
     .footer-brand {
       @include lg {
         grid-column: span 2;

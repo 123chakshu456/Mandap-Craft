@@ -7,6 +7,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import type { Product } from '../../types/models.types';
+import { matchesFlatSubsection } from '../../../constants/categories';
 import type { CategoryData } from '../../../constants/categories';
 import { triggerCataloguePdfDownload } from '../../utils/cataloguePdfGenerator';
 import { ENABLE_WHATSAPP_CHAT } from '../../utils/whatsapp';
@@ -72,12 +73,12 @@ export default function CatalogueDownloadModal({
     };
   }, [selectedCatId, categories]);
 
-  // Filtered products for selected category
+  // Filtered products for selected section
   const categoryProducts = useMemo(() => {
     if (selectedCatId === 'all') {
       return products;
     }
-    return products.filter((p) => p.categoryId === selectedCatId || (p as any).category === selectedCatId);
+    return products.filter((p) => matchesFlatSubsection(p, selectedCatId));
   }, [products, selectedCatId]);
 
   // Download Handler
@@ -128,7 +129,7 @@ Hello Mr. Parveen, I would like to request the official PDF catalogue and availa
           <div className="header-meta">
             <span className="pill-badge gold">Digital PDF Brochures</span>
             <h3 id="download-catalogue-title">Download Catalogue</h3>
-            <p>Select any category vertical to download a clean, print-ready PDF specification brochure.</p>
+            <p>Select any section to download a clean, print-ready PDF specification brochure.</p>
           </div>
           <button
             type="button"
@@ -156,9 +157,9 @@ Hello Mr. Parveen, I would like to request the official PDF catalogue and availa
             </div>
           </div>
 
-          {/* STEP 1: CATEGORY SELECTION TABS */}
+          {/* STEP 1: SECTION SELECTION TABS */}
           <div className="category-selection-section">
-            <label className="section-label">1. Choose Catalogue Vertical:</label>
+            <label className="section-label">1. Choose Catalogue Section:</label>
             <div className="categories-grid-selection">
               {/* All / Master */}
               <button
@@ -168,35 +169,38 @@ Hello Mr. Parveen, I would like to request the official PDF catalogue and availa
               >
                 <span className="card-icon">🌟</span>
                 <div className="card-info">
-                  <div className="card-title">All Categories (Master)</div>
+                  <div className="card-title">All Collections (Master)</div>
                   <div className="card-count">{products.length} Products Total</div>
                 </div>
                 {selectedCatId === 'all' && <CheckCircle2 className="check-icon" />}
               </button>
 
-              {/* Individual Categories */}
-              {categories.map((cat) => {
-                const count = products.filter(
-                  (p) => p.categoryId === cat.id || (p as any).category === cat.id
-                ).length;
-                const isSelected = selectedCatId === cat.id;
+              {/* Individual Active Sections */}
+              {categories
+                .map((cat) => ({
+                  cat,
+                  count: products.filter((p) => matchesFlatSubsection(p, cat.id)).length,
+                }))
+                .filter(({ count, cat }) => count > 0 || selectedCatId === cat.id)
+                .map(({ cat, count }) => {
+                  const isSelected = selectedCatId === cat.id;
 
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    className={`cat-select-card ${isSelected ? 'active' : ''}`}
-                    onClick={() => setSelectedCatId(cat.id)}
-                  >
-                    <span className="card-icon">{cat.icon}</span>
-                    <div className="card-info">
-                      <div className="card-title">{cat.title}</div>
-                      <div className="card-count">{count > 0 ? `${count} Products` : 'Catalogue Available'}</div>
-                    </div>
-                    {isSelected && <CheckCircle2 className="check-icon" />}
-                  </button>
-                );
-              })}
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      className={`cat-select-card ${isSelected ? 'active' : ''}`}
+                      onClick={() => setSelectedCatId(cat.id)}
+                    >
+                      <span className="card-icon">{cat.icon}</span>
+                      <div className="card-info">
+                        <div className="card-title">{cat.shortTitle || cat.title}</div>
+                        <div className="card-count">{count > 0 ? `${count} Products` : 'Catalogue Available'}</div>
+                      </div>
+                      {isSelected && <CheckCircle2 className="check-icon" />}
+                    </button>
+                  );
+                })}
             </div>
           </div>
 

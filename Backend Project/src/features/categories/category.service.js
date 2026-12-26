@@ -96,8 +96,8 @@ export const categoryService = {
         throw err;
       }
       level = parent.level + 1;
-      if (level > 3) {
-        const err = new Error('Maximum 3 levels of category hierarchy are allowed.');
+      if (level > 2) {
+        const err = new Error('Maximum 2 levels (Section and Sub-Type) are allowed.');
         err.statusCode = 400;
         throw err;
       }
@@ -159,8 +159,8 @@ export const categoryService = {
           throw err;
         }
         level = parent.level + 1;
-        if (level > 3) {
-          const err = new Error('Maximum 3 levels of category hierarchy are allowed.');
+        if (level > 2) {
+          const err = new Error('Maximum 2 levels (Section and Sub-Type) are allowed.');
           err.statusCode = 400;
           throw err;
         }

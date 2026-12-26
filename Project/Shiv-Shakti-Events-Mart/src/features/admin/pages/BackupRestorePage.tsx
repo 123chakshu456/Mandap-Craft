@@ -24,7 +24,7 @@ export const BackupRestorePage: React.FC = () => {
   // Categories hierarchy for route selector with persistence
   const [categories, setCategories] = useState<Category[]>([]);
   const [selectedVerticalId, setSelectedVerticalId] = useState<string>(() => {
-    return localStorage.getItem('admin_import_vertical_id') || 'wedding';
+    return localStorage.getItem('admin_import_vertical_id') || 'ceilings';
   });
   const [selectedSubcategoryId, setSelectedSubcategoryId] = useState<string>(() => {
     return localStorage.getItem('admin_import_subcat_id') || '';
@@ -91,7 +91,6 @@ export const BackupRestorePage: React.FC = () => {
   const selectedVertical = categories.find((c) => c.id === selectedVerticalId);
   const availableSubcategories = selectedVertical?.children || [];
   const selectedSubcat = availableSubcategories.find((sc) => sc.id === selectedSubcategoryId);
-  const availableSubSubcategories = selectedSubcat?.children || [];
 
   const handleVerticalChange = (verticalId: string) => {
     setSelectedVerticalId(verticalId);
@@ -142,10 +141,6 @@ export const BackupRestorePage: React.FC = () => {
     if (exportSubcategoryId === 'all') return null;
     return exportSubcategories.find((s) => s.id === exportSubcategoryId || s.slug === exportSubcategoryId) || null;
   }, [exportSubcategories, exportSubcategoryId]);
-
-  const exportSubSubcategories = useMemo(() => {
-    return selectedExportSubcategory?.children || [];
-  }, [selectedExportSubcategory]);
 
   const handleExportCategoryChange = (val: string) => {
     setExportCategoryId(val);
@@ -497,10 +492,10 @@ export const BackupRestorePage: React.FC = () => {
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px', marginBottom: '12px' }}>
-                  {/* Vertical (L1 Category) */}
+                  {/* Flat Section */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                      Category Vertical *
+                      Section *
                     </label>
                     <select
                       value={selectedVerticalId}
@@ -523,10 +518,10 @@ export const BackupRestorePage: React.FC = () => {
                     </select>
                   </div>
 
-                  {/* Subcategory (L2) */}
+                  {/* Optional Sub-Type */}
                   <div>
                     <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                      Subcategory *
+                      Sub-Type (Optional)
                     </label>
                     <select
                       value={selectedSubcategoryId}
@@ -541,7 +536,7 @@ export const BackupRestorePage: React.FC = () => {
                         fontSize: '0.84rem',
                       }}
                     >
-                      <option value="">-- None / Root Vertical --</option>
+                      <option value="">-- General / No Sub-Type --</option>
                       {availableSubcategories.map((sc) => (
                         <option key={sc.id} value={sc.id}>
                           {sc.name}
@@ -550,42 +545,6 @@ export const BackupRestorePage: React.FC = () => {
                     </select>
                   </div>
                 </div>
-
-                {/* Sub-subcategory (L3, optional) */}
-                {availableSubSubcategories.length > 0 && (
-                  <div style={{ marginBottom: '12px' }}>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                      Sub-subcategory (L3 Specific Section)
-                    </label>
-                    <select
-                      value={selectedSubSubcategoryId}
-                      onChange={(e) => {
-                        setSelectedSubSubcategoryId(e.target.value);
-                        if (e.target.value) {
-                          localStorage.setItem('admin_import_subsubcat_id', e.target.value);
-                        } else {
-                          localStorage.removeItem('admin_import_subsubcat_id');
-                        }
-                      }}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '6px',
-                        background: '#1e293b',
-                        border: '1px solid #475569',
-                        color: '#f8fafc',
-                        fontSize: '0.84rem',
-                      }}
-                    >
-                      <option value="">-- General Subcategory --</option>
-                      {availableSubSubcategories.map((ssc) => (
-                        <option key={ssc.id} value={ssc.id}>
-                          {ssc.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
 
                 {/* Defaults Options */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '14px' }}>
@@ -817,7 +776,7 @@ export const BackupRestorePage: React.FC = () => {
               <div style={{ padding: '8px 12px', borderRadius: '6px', background: 'rgba(15, 23, 42, 0.6)', border: '1px solid #1e293b' }}>
                 <span style={{ color: '#a5b4fc', fontWeight: 600 }}>SKU Code</span>
                 <p style={{ color: '#94a3b8', margin: '3px 0 0 0', fontSize: '0.75rem' }}>
-                  If omitted, auto-generated based on the vertical (e.g. <code>SKU-WED-0921</code>). Existing SKUs will be updated instead of duplicated.
+                  If omitted, auto-generated based on the section (e.g. <code>SKU-CEI-0921</code>). Existing SKUs will be updated instead of duplicated.
                 </p>
               </div>
 
@@ -1046,10 +1005,10 @@ export const BackupRestorePage: React.FC = () => {
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '12px', marginBottom: '12px' }}>
-                {/* Category Dropdown */}
+                {/* Section Dropdown */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                    Category Vertical
+                    Section
                   </label>
                   <select
                     value={exportCategoryId}
@@ -1065,7 +1024,7 @@ export const BackupRestorePage: React.FC = () => {
                       cursor: 'pointer',
                     }}
                   >
-                    <option value="all">🌟 All Categories (Multi-Sheet Workbook)</option>
+                    <option value="all">🌟 All Sections (Multi-Sheet Workbook)</option>
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
                         {c.name} {c.productCount !== undefined ? `(${c.productCount} items)` : ''}
@@ -1074,10 +1033,10 @@ export const BackupRestorePage: React.FC = () => {
                   </select>
                 </div>
 
-                {/* Subcategory Dropdown */}
+                {/* Sub-Type Dropdown */}
                 <div>
                   <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                    Subcategory
+                    Sub-Type
                   </label>
                   <select
                     value={exportSubcategoryId}
@@ -1095,7 +1054,7 @@ export const BackupRestorePage: React.FC = () => {
                     }}
                   >
                     <option value="all">
-                      {exportCategoryId === 'all' ? '— Select a category first —' : 'All Subcategories (Separate Sheets)'}
+                      {exportCategoryId === 'all' ? '— Select a section first —' : 'All Sub-Types (Separate Sheets)'}
                     </option>
                     {exportSubcategories.map((sc) => (
                       <option key={sc.id} value={sc.id}>
@@ -1104,36 +1063,6 @@ export const BackupRestorePage: React.FC = () => {
                     ))}
                   </select>
                 </div>
-
-                {/* Sub-Subcategory Dropdown (if available) */}
-                {exportSubSubcategories.length > 0 && (
-                  <div>
-                    <label style={{ display: 'block', fontSize: '0.75rem', fontWeight: 600, color: '#94a3b8', marginBottom: '4px' }}>
-                      Sub-Subcategory
-                    </label>
-                    <select
-                      value={exportSubSubcategoryId}
-                      onChange={(e) => setExportSubSubcategoryId(e.target.value)}
-                      style={{
-                        width: '100%',
-                        padding: '8px 12px',
-                        borderRadius: '6px',
-                        background: '#1e293b',
-                        border: '1px solid #334155',
-                        color: '#f8fafc',
-                        fontSize: '0.84rem',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <option value="all">All Sub-Subcategories</option>
-                      {exportSubSubcategories.map((ssc) => (
-                        <option key={ssc.id} value={ssc.id}>
-                          {ssc.name} {ssc.productCount !== undefined ? `(${ssc.productCount} items)` : ''}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                )}
 
                 {/* Status Filter */}
                 <div>
